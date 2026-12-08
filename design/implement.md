@@ -14,7 +14,7 @@ Not owned: independent review (Review), commits/PR (Deliver), approach approval 
 
 ```
 u-implement (S)
-  inputs: brief.md · optional: plan.md, design.md   (missing ones never block)
+  inputs: none (the request) · optional context: plan.md, design.md, a diagnosis → build
   build ─done→ checks ─pass→ verify ─pass→ end: done
     │next-task → build   │fail → build  │fail → build
     │blocked → stuck gate (reject: retry with guidance · approve: end blocked)
@@ -24,13 +24,19 @@ u-implement (S)
 ```
 
 - build: one task, agent u-builder. Its steps share one working context; nodes only pay off for a different agent, a human gate, fan-out or a context reset.
-- checks: mechanical, runs only commands the project defines; never fixes.
-- verify: independent; proof from design/plan "how to prove it", else from brief (acceptance criteria, repro). Scaled: user-visible → real surface; internal → one direct check beyond existing checks; plus one adjacent path. No pass without evidence.
+- checks: mechanical; runs only project-defined commands that cover the changed files' stacks/areas (plus checks reading changed config); lists skipped ones; never fixes.
+- verify: independent; runs the "How to prove it" build wrote into change.md (copied from plan/design, else derived from the request). Reads checks.md and never reruns it. Scaled: user-visible → real surface; internal → one direct check; plus one check aimed at what the change could break. No pass without evidence.
 - Gates inside: stuck (blocked) and verify-gate (inconclusive), so a retry keeps its context. No other gates; approach gates are placed before by the router.
 - needs-design ends the workflow. Inline chains cannot route backward, so in a chain it maps to stop; recipe workflows can loop to their own design node.
 - Task loop: one plan task per build pass; checks and verify run once after the last task.
 - Retry cap: fifth failed round → blocked (prompt-level, in u-implementing).
 - Agents: u-builder (smart), u-verifier (balanced; Unelos sets models per agent, so checks and verify share one).
+
+- Inputs vs context: declared inputs are required (Unelos asks the coordinator for missing ones), so u-implement declares none. Plan, design or diagnosis arrive as optional `context` (workflow-node call, start/handoff, inline step) and land on build, the first node.
+
+## Trial 1 (r-000006, unelos-app eslint ignores target)
+
+Shape and prompts worked; build was trivial and honest. Fixed after: optional inputs listed as missing (→ context), brief.md had no producer (→ request), checks ran the whole suite (→ scoped), verify repeated checks (→ reads checks.md, aims at what could break).
 
 ## Size × risk
 

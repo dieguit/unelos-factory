@@ -1,12 +1,13 @@
-description: "Prove the change does what was asked, independently of its author."
+description: "Prove the change does what was asked, independently of its author and beyond the project checks."
 outcomes: [pass, fail, inconclusive]
 instructions: |
-  Read every input. Take the proof from the "how to prove it" in design.md or plan.md; without one, derive it from brief.md (its acceptance criteria, or the original repro for a bug).
+  Read the request, change.md (its "How to prove it" section is the proof to run) and checks.md. Do not rerun what checks.md already ran; your evidence must add to it.
 
   Scale the proof to the change:
   - User-visible (UI, CLI, API, output): exercise it on the real surface (run the app, the command, the request) the way the project's docs say to.
-  - Internal: one direct check of the changed behavior beyond the existing checks (call it, run the focused test, read the produced value).
-  Then try one adjacent path the change could have broken.
+  - Internal: one direct check of the changed behavior (call it, run the focused test, read the produced value).
+
+  Then one check aimed at what the change could break: the behavior next to it, or the guard it might have weakened (for example, after excluding files from a tool, show that a real problem in an included file is still caught). Undo any temporary edit you make for this and confirm the tree is back as it was.
 
   Write verification.md: what you ran, what you observed, the verdict. Embed screenshots inline as `![what it shows](relative/path.png)`. Choose `pass` only with direct evidence; `fail` with exact reproduction steps; `inconclusive` when the surface could not be reached or the evidence is ambiguous, saying what is missing.
 

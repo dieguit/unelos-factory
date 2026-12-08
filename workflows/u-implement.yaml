@@ -1,13 +1,11 @@
 name: u-implement
-description: "Implement an agreed change from brief.md (using plan.md and design.md when given) and prove it: build, project checks, independent verification on the real surface. Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
+description: "Implement an agreed change from the request and prove it: build, project checks, independent verification. Optional context: plan.md, design.md (or a diagnosis). Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
 start: build
-inputs: [brief.md, plan.md, design.md]
 nodes:
   build:
     task: u-build
     agent: u-builder
     execution: subagent
-    inputs: [brief.md, plan.md, design.md]
     outputs: [change.md]
     next: {done: checks, next-task: build, blocked: stuck, needs-design: needs-design}
   stuck:
@@ -19,14 +17,14 @@ nodes:
     task: u-run-checks
     agent: u-verifier
     execution: subagent
-    inputs: [brief.md, change.md]
+    inputs: [change.md]
     outputs: [checks.md]
     next: {pass: verify, fail: build}
   verify:
     task: u-verify
     agent: u-verifier
     execution: subagent
-    inputs: [brief.md, plan.md, design.md, change.md]
+    inputs: [change.md, checks.md]
     outputs: [verification.md]
     next: {pass: done, fail: build, inconclusive: verify-gate}
   verify-gate:

@@ -7,7 +7,7 @@ description: "Implement an agreed change in the project: read around, break down
 
 ## Size it first
 
-Read the brief, and plan.md / design.md when given. Take size and risk from them; otherwise judge: **trivial** (one obvious edit: typo, rename, config value), **small** (one area, clear behavior), **large** (several areas or a plan with tasks). Risk is separate: auth, money, data, migrations, public APIs and concurrency are high risk at any size.
+Read the request, and any plan, design or diagnosis given as input. Take size and risk from them; otherwise judge: **trivial** (one obvious edit: typo, rename, config value), **small** (one area, clear behavior), **large** (several areas or a plan with tasks). Risk is separate: auth, money, data, migrations, public APIs and concurrency are high risk at any size.
 
 If the change grows past its size while you work (more files, unclear behavior, checks failing for unclear reasons), switch to the bigger shape instead of pushing through.
 
@@ -19,7 +19,7 @@ If the change grows past its size while you work (more files, unclear behavior, 
 4. **Test, code, run.** Per step: write the check first when practical (a failing test you watched fail), make the smallest change that passes it, run the focused check, fix. Trivial changes get no new test; small changes get one when logic changes.
 5. **Follow the ripple.** Search for every caller, type, fixture, config, schema, doc and test the change touches, and update them in the same change. Replacing an internal API: migrate all callers, then delete the old one.
 6. **Hold scope.** No unrelated cleanup, renames or refactors. Note them as follow-ups.
-7. **Self-review the diff.** Read the whole diff as a reviewer: complete against the brief, nothing extra, no debug code or dead code, names match the project, tests prove behavior. Fix what you find. Run the relevant project checks once at the end.
+7. **Self-review the diff.** Read the whole diff as a reviewer: complete against the request, nothing extra, no debug code or dead code, names match the project, tests prove behavior. Fix what you find. Run the relevant project checks once at the end.
 
 ## Task loop
 
@@ -36,9 +36,10 @@ With a plan that lists tasks, do one task per pass: the first not yet done in ch
 - What changed and why, in a few lines.
 - Every file touched (per task when looping), for review and rollback.
 - Tests added or changed, with the command and result you saw.
-- Deviations from plan.md / design.md and why.
+- Deviations from the plan or design and why.
 - Follow-ups noted, not done.
 - Self-review notes and anything unverified, stated as unverified.
+- **How to prove it**: the check an independent verifier should run to show the change does what was asked. Copy it from the plan or design when they have one; otherwise derive it from the request (its acceptance criteria, or the original repro for a bug). Name the surface (app, command, request, test) and the expected result.
 
 On re-entry, feedback from failed checks, verification or review comes first; update change.md in place.
 
@@ -46,4 +47,4 @@ On re-entry, feedback from failed checks, verification or review comes first; up
 
 - Claim a check passed that you did not run in this round.
 - Commit, push or open PRs (Deliver owns that).
-- Edit the brief, plan or design.
+- Edit the plan or design.
