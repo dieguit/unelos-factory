@@ -1,6 +1,6 @@
 # implement (Change)
 
-Status: drafted, loads with `unelos inspect`; not run yet.
+Status: piloted via CLI; updated after trial 1.
 
 Generic sub-workflow for implementing and proving any agreed change. Specializations (ui-change, api-change, ...) copy this shape and swap build skills, possibly a domain agent, and the verify method.
 
@@ -14,7 +14,7 @@ Not owned: independent review (Review), commits/PR (Deliver), approach approval 
 
 ```
 u-implement (S)
-  inputs: none (the request) · optional context: plan.md, design.md, a diagnosis → build
+  inputs: plan.md, design.md (when available) → build; request always
   build ─done→ checks ─pass→ verify ─pass→ end: done
     │next-task → build   │fail → build  │fail → build
     │blocked → stuck gate (reject: retry with guidance · approve: end blocked)
@@ -32,11 +32,11 @@ u-implement (S)
 - Retry cap: fifth failed round → blocked (prompt-level, in u-implementing).
 - Agents: u-builder (smart), u-verifier (balanced; Unelos sets models per agent, so checks and verify share one).
 
-- Inputs vs context: declared inputs are required (Unelos asks the coordinator for missing ones), so u-implement declares none. Plan, design or diagnosis arrive as optional `context` (workflow-node call, start/handoff, inline step) and land on build, the first node.
+- Plan and design are declared inputs so inline chains can bind them by filename. If either is missing, build uses the request and whatever inputs are available.
 
 ## Trial 1 (r-000006, unelos-app eslint ignores target)
 
-Shape and prompts worked; build was trivial and honest. Fixed after: optional inputs listed as missing (→ context), brief.md had no producer (→ request), checks ran the whole suite (→ scoped), verify repeated checks (→ reads checks.md, aims at what could break).
+Shape and prompts worked; build was trivial and honest. Fixed after: missing plan/design are allowed (→ explicit fallback), brief.md had no producer (→ request), checks ran the whole suite (→ scoped), verify repeated checks (→ reads checks.md, aims at what could break).
 
 ## Size × risk
 

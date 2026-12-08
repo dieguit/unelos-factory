@@ -1,11 +1,13 @@
 name: u-implement
-description: "Implement an agreed change from the request and prove it: build, project checks, independent verification. Optional context: plan.md, design.md (or a diagnosis). Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
+description: "Implement an agreed change and prove it: build, project checks, independent verification. Uses plan.md and design.md when available; otherwise works from the request. Ends done, blocked or needs-design."
+inputs: [plan.md, design.md]
 start: build
 nodes:
   build:
     task: u-build
     agent: u-builder
     execution: subagent
+    inputs: [plan.md, design.md]
     outputs: [change.md]
     next: {done: checks, next-task: build, blocked: stuck, needs-design: needs-design}
   stuck:

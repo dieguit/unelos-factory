@@ -7,7 +7,7 @@ skills:
 - u-prove-it
 outcomes: [done, next-task, blocked, needs-design]
 instructions: |
-  Follow the u-implementing skill. Read the request and every input (plan.md, design.md or a diagnosis may come as context); feedback from failed checks, verification or review comes first.
+  Follow the u-implementing skill. Read the request and any inputs provided; feedback from failed checks, verification or review comes first. Use plan.md and design.md when present. If either is missing, proceed from the request and available inputs. Ask only if a decision is needed to proceed safely, not just because a file is missing.
   Write change.md as the skill describes.
   Choose `done` when the change (or the last plan task) is in place, `next-task` when plan tasks remain, `needs-design` when the approach needs a design decision, `blocked` when no safe next action exists.
 
