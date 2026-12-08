@@ -92,7 +92,7 @@ Order the work into verifiable units.
 
 Edit the project.
 
-- **S implement**: scoped change, records touched files. `todo` · ps-implement, sp subagent-driven-development
+- **S implement**: scoped change, records touched files. `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
   - ↳ implement-tdd: red → green → refactor.
   - ↳ ui-change: views, states, styling, accessibility.
     - ↳ react-component: component, props, stories/tests, house primitives.

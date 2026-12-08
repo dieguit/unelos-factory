@@ -1,0 +1,15 @@
+name: implement
+description: "Sub-workflow: implement an agreed change from brief.md, using plan.md and design.md when given. Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
+start: build
+inputs: [brief.md, plan.md, design.md]
+nodes:
+  build:
+    task: build
+    agent: builder
+    execution: subagent
+    inputs: [brief.md, plan.md, design.md]
+    outputs: [change.md]
+    next: {done: done, next-task: build, blocked: blocked, needs-design: needs-design}
+  done: {type: end}
+  blocked: {type: end}
+  needs-design: {type: end}
