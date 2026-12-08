@@ -1,5 +1,5 @@
 ---
-name: smallest-change
+name: u-smallest-change
 description: "Make the smallest change that fully solves the problem: remove before adding, no speculative code, one source of truth per decision."
 ---
 

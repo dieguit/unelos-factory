@@ -1,5 +1,5 @@
 ---
-name: test-behavior
+name: u-test-behavior
 description: "Write tests that assert observable behavior, test-first when practical, with explicit exceptions."
 ---
 

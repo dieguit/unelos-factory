@@ -1,5 +1,5 @@
 ---
-name: implementing
+name: u-implementing
 description: "Implement an agreed change in the project: read around, break down, test-code-run loop, follow the ripple, hold scope, self-review. Scales from a one-line fix to a multi-task plan."
 ---
 

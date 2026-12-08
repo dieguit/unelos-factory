@@ -1,5 +1,5 @@
 ---
-name: boundary-and-types
+name: u-boundary-and-types
 description: "Validate and parse where data crosses a system boundary, trust types inside, and make illegal states unrepresentable."
 ---
 

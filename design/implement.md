@@ -65,8 +65,8 @@ Candidate build principles: fix-root-causes, laziness-protocol / subtract-before
 - No commits per task (Deliver commits; change.md lists files per task).
 - build runs the relevant checks once at the end (overlaps Verify on purpose: no handing off broken code).
 - Fifth failed round → blocked (prompt-level cap; the engine does not count visits).
-- Skills unelos inlines every attached skill body into the prompt, so build keeps a short always-on set: implementing, smallest-change, boundary-and-types, test-behavior, prove-it. Conditional principles attach where their situation is guaranteed (bug-fix: fix-root-causes, attack-the-premise, full TDD; refactor: minimize-reader-load, migrate-callers; data/jobs: idempotency; risky/review: blast-radius). Agent conduct: worker.
+- Skills unelos inlines every attached skill body into the prompt, so build keeps a short always-on set: implementing, smallest-change, boundary-and-types, test-behavior, prove-it. Conditional principles attach where their situation is guaranteed (bug-fix: fix-root-causes, attack-the-premise, full TDD; refactor: minimize-reader-load, migrate-callers; data/jobs: idempotency; risky/review: blast-radius). Agent conduct: u-worker.
 
 ## Files
 
-workflows/implement.yaml · tasks/build · agents/builder · skills/{implementing,smallest-change,boundary-and-types,test-behavior,prove-it,worker}
+workflows/u-implement.yaml · tasks/u-build · agents/u-builder · skills/u-{implementing,smallest-change,boundary-and-types,test-behavior,prove-it,worker}

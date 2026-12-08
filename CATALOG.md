@@ -14,6 +14,8 @@ Rules:
 
 - A node is its own workflow when it has a distinct output and a distinct method; otherwise it is a task inside its parent.
 - A sub-workflow may call other sub-workflows.
+- Every workflow, task, agent and skill id starts with `u-` (catalog names below omit it).
+- Model aliases: `fast`, `balanced`, `smart`, `smarter`.
 - Gates are placed per plan by the router; workflows with external effects (push, PR, release, tracker writes) own their gates.
 
 Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by others) · **T** task (one agent, one output) · `↳` specialization · status `todo | designing | done` · sources: `ps` pstack, `sp` superpowers, `omos` oh-my-opencode-slim, `new`.

@@ -1,13 +1,13 @@
 description: "Implement the agreed change (or the next plan task), recording every touched file."
 skills:
-- implementing
-- smallest-change
-- boundary-and-types
-- test-behavior
-- prove-it
+- u-implementing
+- u-smallest-change
+- u-boundary-and-types
+- u-test-behavior
+- u-prove-it
 outcomes: [done, next-task, blocked, needs-design]
 instructions: |
-  Follow the implementing skill. Read every input; feedback from failed checks, verification or review comes first.
+  Follow the u-implementing skill. Read every input; feedback from failed checks, verification or review comes first.
   Write change.md as the skill describes.
   Choose `done` when the change (or the last plan task) is in place, `next-task` when plan tasks remain, `needs-design` when the approach needs a design decision, `blocked` when no safe next action exists.
 

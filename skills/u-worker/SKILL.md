@@ -1,5 +1,5 @@
 ---
-name: worker
+name: u-worker
 description: "Base conduct for every factory agent: autonomy, safety, evidence and run boundaries."
 ---
 

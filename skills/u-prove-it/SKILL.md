@@ -1,5 +1,5 @@
 ---
-name: prove-it
+name: u-prove-it
 description: "Before claiming anything works or passed, run a fresh check on the real artifact and read its output."
 ---
 
