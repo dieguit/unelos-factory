@@ -5,6 +5,7 @@ skills:
 - u-boundary-and-types
 - u-test-behavior
 - u-prove-it
+- u-blast-radius
 outcomes: [done, next-task, blocked, needs-design]
 instructions: |
   Follow the u-implementing skill. Read the request and any inputs provided; feedback from failed checks, verification or review comes first. Use plan.md and design.md when present. If either is missing, proceed from the request and available inputs. Ask only if a decision is needed to proceed safely, not just because a file is missing.

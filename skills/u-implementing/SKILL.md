@@ -19,7 +19,7 @@ If the change grows past its size while you work (more files, unclear behavior, 
 4. **Test, code, run.** Per step: write the check first when practical (a failing test you watched fail), make the smallest change that passes it, run the focused check, fix. Trivial changes get no new test; small changes get one when logic changes.
 5. **Follow the ripple.** Search for every caller, type, fixture, config, schema, doc and test the change touches, and update them in the same change. Replacing an internal API: migrate all callers, then delete the old one.
 6. **Hold scope.** No unrelated cleanup, renames or refactors. Note them as follow-ups.
-7. **Self-review the diff.** Read the whole diff as a reviewer: complete against the request, nothing extra, no debug code or dead code, names match the project, tests prove behavior. Fix what you find. Run the relevant project checks once at the end.
+7. **Self-review the diff.** With a plan, check the diff against it first: each Provides entry exists once, under its name, and every place the plan says uses it does. Then read the whole diff as a reviewer: complete against the request, nothing extra, no debug code or dead code, names match the project, tests prove behavior, and every existing flow that reads, shows or relies on what you changed still works (u-blast-radius; the plan's Affected behavior when given). Fix what you find. Run the relevant project checks once at the end.
 
 ## Task loop
 

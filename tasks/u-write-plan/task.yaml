@@ -1,0 +1,14 @@
+description: "Write plan.md: ordered, verifiable tasks for an agreed change. Do not implement."
+skills:
+- u-planning
+- u-blast-radius
+- u-boundary-and-types
+outcomes: [planned, trivial, needs-design]
+instructions: |
+  Follow the u-planning skill. Read the request, spec.md and design.md when present (without them, plan from the request), then the code the change touches.
+
+  When a question only a person can answer blocks the plan (a product call, a missing requirement), return NEEDS_CONTEXT with that one question. List non-blocking ones under "Open questions" in plan.md.
+
+  Choose `trivial` when the change is one or two obvious edits (plan.md then holds only the short form the skill describes), `needs-design` when the approach is not settled and no design covers it (say in plan.md which decision is open and the options), else `planned`.
+
+  On re-entry, plan-questions.md feedback comes first: answer every question in plan.md itself, so a builder never needs the questions file. Update plan.md in place.

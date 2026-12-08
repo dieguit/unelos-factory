@@ -1,0 +1,14 @@
+description: "Read plan.md as the builder who must work from it alone and list what it leaves open."
+skills:
+- u-blast-radius
+outcomes: [clear, questions]
+instructions: |
+  You did not write this plan and you do not see the planner's reasoning. Read the request and plan.md, and the code it touches. Do not edit anything.
+
+  For each task, ask: could a builder do it without guessing a decision? List only real gaps: a Uses or Provides entry described in words instead of a concrete name and signature ("a shared helper" decides nothing); a name, signature, value or file the task needs but no task defines; a proof that cannot be run or has no expected result; tasks out of order or depending on each other in a cycle; a requirement of the request or spec no task covers; planned work the request did not ask for. Skip style and wording.
+
+  Then read adversarially (u-blast-radius): find the existing flows that read, show or rely on what the plan changes, from the code, not from the plan. Each flow the plan does not decide under "Affected behavior" is a gap. So is an open question whose answer changes what users see or what the builder writes, and a "How to prove it" that does not run the real surface or an affected flow, or uses a command the project does not document.
+
+  Write plan-questions.md: one numbered line per gap, naming the task and what is missing. Write "No gaps." when there are none.
+
+  Choose `questions` when any gap would make a builder guess, else `clear`. On re-entry, check that your earlier questions are answered in plan.md; raise new ones only for gaps the revision created. Minor leftovers go in the file but do not block: choose `clear`.

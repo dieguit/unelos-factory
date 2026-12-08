@@ -95,7 +95,7 @@ Ask for evidence: exact command, exit status, first error with file:line, screen
 1. `unelos inspect <workflow>` loads and validates the graph.
 2. `unelos inspect <workflow> --node <id>` shows the resolved node definition. Use a running packet to check actual input bindings and transition feedback.
 3. Walk every branch in a throwaway copy: `~/.config/unelos/skills/unelos-workflow-design/scripts/walk-workflow.py <project> <workflow> <node[:outcome|approve|reject]>...` (happy path, each failure loop, each gate rejection). For inline chains, pass `--steps-file` with the sequence under a top-level `steps:` key.
-4. Pilot on a real task whose answer you know, through a harness session (`/unelos`). The CLI can't pass a request, so a CLI-driven trial must supply it by hand.
+4. Eval on a real task whose answer you know, unattended: `evals/run.py evals/<case>` runs the workflow or chain in a fresh, isolated copy, each worker on its agent's mapped model via `opencode run`, and passes only if the case's `accept.sh` passes. A case is a seed project, the request and an acceptance script that checks behavior on the real surface, including the trap the case is about.
 
 ## 6. Factory conventions
 

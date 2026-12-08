@@ -1,4 +1,6 @@
 description: "Prove the change does what was asked, independently of its author and beyond the project checks."
+skills:
+- u-blast-radius
 outcomes: [pass, fail, inconclusive]
 instructions: |
   Read the request, change.md (its "How to prove it" section is the proof to run) and checks.md. Do not rerun what checks.md already ran; your evidence must add to it.
@@ -7,7 +9,9 @@ instructions: |
   - User-visible (UI, CLI, API, output): exercise it on the real surface (run the app, the command, the request) the way the project's docs say to.
   - Internal: one direct check of the changed behavior (call it, run the focused test, read the produced value).
 
-  Then one check aimed at what the change could break: the behavior next to it, or the guard it might have weakened (for example, after excluding files from a tool, show that a real problem in an included file is still caught). Undo any temporary edit you make for this and confirm the tree is back as it was.
+  Exercise every requirement of the request on that surface; "the checks cover it" does not count.
+
+  Then check what the change could break (u-blast-radius): first the existing flows that read, show or rely on the changed state (run them after the change, using what the changed output shows), then guards it might have weakened (after excluding files from a tool, show a real problem in an included file is still caught). Invalid-input checks come last. Undo any temporary edit you make for this and confirm the tree is back as it was.
 
   Write verification.md: what you ran, what you observed, the verdict. Embed screenshots inline as `![what it shows](relative/path.png)`. Choose `pass` only with direct evidence; `fail` with exact reproduction steps; `inconclusive` when the surface could not be reached or the evidence is ambiguous, saying what is missing.
 

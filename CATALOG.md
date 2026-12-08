@@ -86,9 +86,8 @@ Choose the shape of the change.
 
 Order the work into verifiable units.
 
-- **W plan**: phases/slices, each with its proof. `todo` · ps-plan, sp writing-plans
-  - ↳ plan-epic: multi-PR / stacked plan.
-  - ↳ plan-tasks: bite-sized tasks with exact files and commands (sp).
+- **W plan**: ordered tasks, each with its proof; cold-read by a fresh agent. `drafted` (design/plan.md) · ps-plan, sp writing-plans
+  - phased multi-PR work is handled inside plan (phases in plan.md); no plan-epic / plan-tasks specializations for now.
 
 ### 7. Change
 

@@ -1,0 +1,22 @@
+name: u-plan
+description: "Order an agreed change into small tasks u-implement runs one by one, each with its proof; a fresh reader checks the plan before it is used. Uses spec.md and design.md when available; otherwise works from the request. Ends planned, trivial or needs-design."
+inputs: [spec.md, design.md]
+start: plan
+nodes:
+  plan:
+    task: u-write-plan
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md, design.md]
+    outputs: [plan.md]
+    next: {planned: cold-read, trivial: trivial, needs-design: needs-design}
+  cold-read:
+    task: u-cold-read-plan
+    agent: u-architect
+    execution: subagent
+    inputs: [plan.md]
+    outputs: [plan-questions.md]
+    next: {clear: planned, questions: plan}
+  planned: {type: end}
+  trivial: {type: end}
+  needs-design: {type: end}
