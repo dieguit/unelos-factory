@@ -1,0 +1,9 @@
+description: "Review the change and its affected paths for actionable, evidence-backed findings."
+skills:
+- u-blast-radius
+instructions: |
+  Read the request and plan.md if present. If plan.md is missing, proceed from the request without asking for it. Honor the requested diff or range; otherwise use git status and the current diff against HEAD, including staged and unstaged changes and non-ignored untracked files. Record the scope you actually reviewed.
+
+  Read the diff and trace the surrounding code, callers, tests, and existing flows that depend on the change. Look for behavior regressions, unmet requirements, missing coverage of a concrete risk, and maintainability problems such as the same domain rule now having two owners. Only flag problems introduced or exposed by the change, not unrelated debt or preferences. Do not edit the project; use scratch space outside it if needed.
+
+  Write findings.md with `## Scope` (diff or range, affected paths checked, and limits) and `## Candidates`. For each candidate, give severity, file:line, the concrete impact, an actionable correction, and evidence: source locations and what they establish, or reproduction steps and observed results. If there are none, write "No candidates."

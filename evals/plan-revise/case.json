@@ -1,0 +1,13 @@
+{
+  "request": "Add priorities to todos. `todo add --priority high|normal|low \"text\"` (default normal). `todo list` shows high first, then normal, then low, keeping insertion order within a priority, and marks priority in the output. `todo list --json` prints the items as a JSON array. Existing todo.json files (without priority) must keep working.",
+  "workflow": "u-plan",
+  "project": "../todo-priorities/project",
+  "stubs": {
+    "plan": {
+      "outcome": "planned",
+      "files": {
+        "plan.md": "seed-plan.md"
+      }
+    }
+  }
+}

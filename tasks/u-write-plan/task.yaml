@@ -5,7 +5,9 @@ skills:
 - u-boundary-and-types
 outcomes: [planned, trivial, needs-design]
 instructions: |
-  Follow the u-planning skill. Read the request, spec.md and design.md when present (without them, plan from the request), then the code the change touches.
+  Follow the u-planning skill. Read the request, any supplied spec.md or design.md, and the code the change touches.
+
+  spec.md and design.md are optional. Ignore these names if listed under "Missing inputs": proceed from the request and any supplied artifacts. Never ask for either file or for permission to proceed without it.
 
   When a question only a person can answer blocks the plan (a product call, a missing requirement), return NEEDS_CONTEXT with that one question. List non-blocking ones under "Open questions" in plan.md.
 

@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """Run a factory eval case end to end, unattended.
 
-Usage: evals/run.py <case-dir> [--unelos BIN] [--keep]
+Usage: evals/run.py <case-dir> [--unelos BIN] [--models FILE] [--keep]
 
 A case dir holds:
   case.json   {"request": "...", "workflow": "u-x"} or {"request": "...", "steps": [...]},
               optional "gates": {"<node>": "approve"|"reject: <reason>"} (default approve),
-              optional "answers": ["..."] for NEEDS_CONTEXT questions, in order
+              optional "answers": ["..."] for NEEDS_CONTEXT questions, in order,
+              optional "stubs": {"<node>": {"outcome": "...", "files": {"<output>": "<case file>"}}}
+                replaces that node's first visit: copies the files to its outputs, no worker,
+              optional "project": "<path>" seed project relative to the case (default project/),
+              optional "patch": "<case file>" applied after committing the seed
   project/    seed project, copied fresh and git-initialised per run
-  accept.sh   run in the project after the workflow finishes; exit 0 = pass
+  accept.sh   run in the project after the workflow finishes; exit 0 = pass.
+              Env: ARTIFACTS (the run's artifact dir), OUTCOMES (file, one "<node> <outcome>" per line)
 
 Each run gets its own temp dir: project copy, factory definitions in .unelos/,
 and an isolated Unelos home, so runs never see each other or real run state.
 Workers run with `opencode run` on the model their agent's alias maps to
-(~/.config/unelos/models.json), the same mapping the harness uses.
-Results (worker transcripts, run artifacts, diff, verdict) go to evals/results/.
+(~/.config/unelos/models.json by default, or --models for this eval only).
+Results (live worker transcripts and stderr, run artifacts, diff, verdict) go
+to evals/results/. Each worker invocation has an eight-minute timeout.
 """
 import argparse
 import json
@@ -31,21 +37,23 @@ FACTORY = Path(__file__).resolve().parent.parent
 REAL_HOME = Path.home()
 RESULT_RE = re.compile(r"<unelos-worker-result>\s*(\{.*?\})\s*</unelos-worker-result>", re.S)
 MAX_STEPS = 40
+WORKER_TIMEOUT = 480
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("case")
     ap.add_argument("--unelos", default=str(REAL_HOME / "projects/unelos/unelos-app/target/debug/unelos"))
+    ap.add_argument("--models", type=Path, default=REAL_HOME / ".config/unelos/models.json")
     ap.add_argument("--keep", action="store_true", help="keep the temp dir")
     args = ap.parse_args()
     case_dir = Path(args.case).resolve()
     case = json.loads((case_dir / "case.json").read_text())
-    models = json.loads((REAL_HOME / ".config/unelos/models.json").read_text())
+    models = json.loads(args.models.read_text())
 
     tmp = Path(tempfile.mkdtemp(prefix=f"ufeval-{case_dir.name}-"))
     proj, home = tmp / "proj", tmp / "home"
-    shutil.copytree(case_dir / "project", proj)
+    shutil.copytree(case_dir / case.get("project", "project"), proj)
     shutil.copytree(FACTORY, proj / ".unelos", ignore=lambda d, names: [
         n for n in names if Path(d) == FACTORY and n not in ("agents", "skills", "tasks", "workflows")])
     (proj / ".unelos/project.yaml").write_text("{}\n")
@@ -53,6 +61,8 @@ def main():
     (proj / ".git/info/exclude").write_text(".unelos/\n")
     git(proj, "add", "-A")
     git(proj, "commit", "-qm", "seed")
+    if "patch" in case:
+        git(proj, "apply", str(case_dir / case["patch"]))
 
     out = FACTORY / "evals/results" / f"{case_dir.name}-{time.strftime('%Y%m%d-%H%M%S')}"
     out.mkdir(parents=True)
@@ -86,6 +96,8 @@ def main():
     say(f"# {case_dir.name} ({run})\n\nRequest: {case['request']}\n")
 
     answers = list(case.get("answers", []))
+    stubs = dict(case.get("stubs", {}))
+    outcomes = open(out / "outcomes", "w")
     verdict = "error"
     for step in range(MAX_STEPS):
         pkg = unelos("execution", "next", "--run", run)
@@ -107,23 +119,51 @@ def main():
             say(f"Unsupported step {exp} (only subagent tasks and gates).")
             break
         packet = pkg["packet"]
+        if node in stubs:
+            stub = stubs.pop(node)
+            for o in packet["outputs"]:
+                shutil.copy(case_dir / stub["files"][o["name"]], o["path"])
+            text = "<unelos-worker-result>" + json.dumps({"taskId": packet["taskId"], "status": "FINISHED",
+                "outcome": stub["outcome"], "summary": "eval stub", "changedPaths": [o["path"] for o in packet["outputs"]],
+                "verification": []}) + "</unelos-worker-result>"
+            say(f"- `{node}` stubbed → **{stub['outcome']}**")
+            outcomes.write(f"{node} {stub['outcome']}\n")
+            unelos("execution", "complete", "--run", run, stdin=json.dumps({"expected": exp, "resultText": text}))
+            continue
         mapped = models[packet["model"]]["opencode"]
         model = mapped["model"] + (f"#{mapped['effort']}" if mapped.get("effort") else "")
         transcript = out / f"{step:02d}-{node.replace('/', '_')}.jsonl"
-        text, session = worker(pkg["workerPrompt"], model, proj, transcript)
-        result = parse(text)
-        while result and result.get("status") == "NEEDS_CONTEXT":
-            say(f"- `{node}` asked: {result.get('question')}")
-            if not answers:
-                say("  No scripted answer: eval fails (a worker should not need one here).")
-                result = None
-                break
-            text, session = worker(answers.pop(0), model, proj, transcript, session)
+        say(f"- `{node}` ({packet['agent']}, {model}): starting → `{transcript.name}`")
+        try:
+            text, session = worker(pkg["workerPrompt"], model, proj, transcript)
             result = parse(text)
+            corrected = False
+            while not result or result.get("status") == "NEEDS_CONTEXT":
+                if not session:
+                    break
+                if not result:
+                    if corrected:
+                        break
+                    corrected = True
+                    say(f"- `{node}`: missing result block; asking the same worker to correct it")
+                    reply = ("Resend your result only, including the literal <unelos-worker-result> "
+                             "opening and </unelos-worker-result> closing tags. Do not redo the task.")
+                else:
+                    say(f"- `{node}` asked: {result.get('question')}")
+                    if not answers:
+                        say("  No scripted answer: eval fails (a worker should not need one here).")
+                        break
+                    reply = answers.pop(0)
+                text, session = worker(reply, model, proj, transcript, session)
+                result = parse(text)
+        except RuntimeError as e:
+            say(f"- `{node}`: {e}")
+            break
         if not result or result.get("status") != "FINISHED":
             say(f"- `{node}` ({packet['agent']}, {model}): no FINISHED result: {result}")
             break
         say(f"- `{node}` ({packet['agent']}, {model}) → **{result.get('outcome')}**: {result.get('summary')}")
+        outcomes.write(f"{node} {result.get('outcome')}\n")
         ctl = {"expected": exp, "resultText": text}
         unelos("execution", "complete", "--run", run, stdin=json.dumps(ctl))
     else:
@@ -134,7 +174,9 @@ def main():
         shutil.copytree(runs, out / "artifacts", ignore=shutil.ignore_patterns("state.json"))
     (out / "diff.patch").write_text(git(proj, "diff"))
     if verdict is None:
-        p = subprocess.run(["bash", str(case_dir / "accept.sh")], cwd=proj, capture_output=True, text=True)
+        outcomes.close()
+        env = dict(os.environ, ARTIFACTS=str(out / "artifacts"), OUTCOMES=str(out / "outcomes"))
+        p = subprocess.run(["bash", str(case_dir / "accept.sh")], cwd=proj, capture_output=True, text=True, env=env)
         (out / "accept.log").write_text(p.stdout + p.stderr)
         verdict = "pass" if p.returncode == 0 else "fail"
         say(f"\naccept.sh exit {p.returncode}:\n```\n{(p.stdout + p.stderr).strip()[-2000:]}\n```")
@@ -148,15 +190,24 @@ def git(cwd, *argv):
     return subprocess.run(["git", *argv], cwd=cwd, capture_output=True, text=True, check=True).stdout
 
 
-def worker(prompt, model, cwd, transcript, session=None):
+def worker(prompt, model, cwd, transcript, session=None, *, timeout=WORKER_TIMEOUT):
     cmd = ["opencode", "run", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
     if session:
         cmd += ["-s", session]
-    p = subprocess.run([*cmd, prompt], cwd=cwd, capture_output=True, text=True)
-    with open(transcript, "a") as f:
-        f.write(p.stdout)
+    stderr = transcript.with_suffix(".stderr")
+    evidence = f"see {transcript.name} and {stderr.name}"
+    with transcript.open("a+", encoding="utf-8", errors="replace") as out, stderr.open("a") as err:
+        offset = out.tell()
+        try:
+            p = subprocess.run([*cmd, prompt], cwd=cwd, stdout=out, stderr=err, timeout=timeout)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
+        if p.returncode:
+            raise RuntimeError(f"worker exited {p.returncode}; {evidence}")
+        out.seek(offset)
+        lines = out.readlines()
     texts, sid = [], session
-    for line in p.stdout.splitlines():
+    for line in lines:
         try:
             ev = json.loads(line)
         except ValueError:

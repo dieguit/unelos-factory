@@ -1,0 +1,21 @@
+name: u-review
+description: "Review a change independently, then confirm its findings. Uses plan.md when available; otherwise reviews against the request. Report only."
+inputs: [plan.md]
+start: review
+nodes:
+  review:
+    task: u-review-change
+    agent: u-reviewer
+    execution: subagent
+    inputs: [plan.md]
+    outputs: [findings.md]
+    next: confirm
+  confirm:
+    task: u-confirm-findings
+    agent: u-verifier
+    execution: subagent
+    inputs: [findings.md, plan.md]
+    outputs: [review.md]
+    next: {clean: clean, findings: findings}
+  clean: {type: end}
+  findings: {type: end}

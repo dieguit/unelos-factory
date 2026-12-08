@@ -1,0 +1,11 @@
+description: "Independently check candidate findings and publish the final review."
+outcomes: [clean, findings]
+instructions: |
+  Read the request, findings.md and plan.md if present. If plan.md is missing, proceed without asking for it. Check every candidate against the scoped diff and surrounding source yourself. Use source evidence when it establishes the claim (e.g. two owners for the same domain rule); otherwise rerun a focused reproduction where feasible. Distinguish a refuted claim from one you could not verify. Merge duplicates by root cause. Do not edit the project or fix findings; use scratch space outside it if needed.
+
+  Write review.md with:
+  - `## Scope`: diff or range reviewed and limits.
+  - `## Confirmed findings`: highest severity first, each with file:line, impact, actionable correction, and evidence you checked. For commands, include exit status and relevant output. If empty, write "No confirmed findings."
+  - `## Unconfirmed claims`: each refuted or unverified claim, marked as such, with the reason. If empty, write "None."
+
+  Choose `findings` if at least one finding is confirmed, otherwise `clean`. `clean` means no confirmed findings, not that unverified claims passed.
