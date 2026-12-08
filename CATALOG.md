@@ -1,0 +1,176 @@
+# Catalog
+
+Draft. Tracks every workflow, sub-workflow and task the factory needs.
+
+## Model
+
+Three axes:
+
+1. **Activities**: atomic, reusable workflows grouped by lifecycle stage. Any kind of work can use any of them. This is the tree below.
+2. **Specializations**: a more specific variant of a node (`↳`). It refines how the job is done and is picked when it matches; the generic parent can always do the job.
+3. **Recipes**: kinds of work (feature, bug fix, ...). Thin default chains of activities with their own opinions. The router picks or composes a chain sized to the request.
+
+Rules:
+
+- A node is its own workflow when it has a distinct output and a distinct method; otherwise it is a task inside its parent.
+- A sub-workflow may call other sub-workflows.
+- Gates are placed per plan by the router; workflows with external effects (push, PR, release, tracker writes) own their gates.
+
+Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by others) · **T** task (one agent, one output) · `↳` specialization · status `todo | designing | done` · sources: `ps` pstack, `sp` superpowers, `omos` oh-my-opencode-slim, `new`.
+
+## Activities
+
+### 1. Intake
+
+Turn an incoming request into something actionable.
+
+- **W triage**: classify, size, risk, route (build, fix, won't do, duplicate). `todo` · ps-triage, ps-factory
+  - T read-source: read links/attachments/issues as data.
+  - T classify: class, size, risk, verdict.
+  - T check-duplicates: open issues/PRs, recent history.
+  - ↳ triage-bug-report: adds quick repro attempt.
+  - ↳ triage-epic: splits into slices.
+- **W clarify**: turn a vague idea into a shared understanding through questions. `todo` · sp brainstorming, omos interview
+  - T restate: goal, scope, non-goals in own words (ps-in-your-own-words).
+  - T ask: one question at a time, with suggested answers.
+
+### 2. Understand
+
+Learn what is there. Read-only.
+
+- **W explain**: how some code works. `todo` · ps-investigate, ps-how
+  - T trace: flow, ownership, file:line.
+  - T synthesize: answer with references.
+- **W history**: why it is like this. `todo` · ps-history, ps-why
+- **W map-codebase**: structure, conventions, checks, entry points. `todo` · omos codemap, ps-orient
+- **S orient**: project facts every run starts from (stack, checks, conventions). `todo` · ps-orient
+
+### 3. Diagnose
+
+Find the cause of a symptom. No fix.
+
+- **S reproduce**: reproduce on the real surface; record exact steps. `todo` · ps-reproduce
+  - ↳ reproduce-ui: browser/app driving.
+  - ↳ reproduce-test: failing test as repro (ps-tdd).
+- **S root-cause**: trace to first failure with runtime evidence. `todo` · ps-diagnose, sp systematic-debugging
+- **W forensics**: diagnose from a live signal or captured artifact. `todo` · ps-forensics
+  - ↳ runtime-forensics: instrument and capture.
+  - ↳ trace-forensics: reduce a profile/trace.
+- ↳ diagnose-flaky-test `todo` · new
+- ↳ diagnose-ci-failure `todo` · ps-wait-ci, new
+
+### 4. Define
+
+Agree on what "done" means.
+
+- **W spec**: behavior, acceptance criteria, non-goals. `todo` · sp brainstorming, sp spec-check
+  - T write-spec
+  - T cold-read: a fresh agent lists questions the spec leaves open (sp spec-check).
+- **S pin-behavior**: capture current behavior before changing structure. `todo` · ps-pin-behavior
+
+### 5. Design
+
+Choose the shape of the change.
+
+- **W design**: data shape, types, signatures, module edges, order. `todo` · ps-design, ps-architect
+  - ↳ ui-design: layout, states, interaction, accessibility.
+  - ↳ api-design: contract, errors, versioning (OpenAPI).
+  - ↳ data-design: schema, invariants, migration path.
+- **W bake-off**: build 2–3 throwaway candidates, judge blind against a rubric. `todo` · ps-bake-off, ps-arena
+  - T frame-rubric · T build-candidate · T judge-candidates
+- **W prototype**: throwaway sketch to settle one question. `todo` · ps prototype
+
+### 6. Plan
+
+Order the work into verifiable units.
+
+- **W plan**: phases/slices, each with its proof. `todo` · ps-plan, sp writing-plans
+  - ↳ plan-epic: multi-PR / stacked plan.
+  - ↳ plan-tasks: bite-sized tasks with exact files and commands (sp).
+
+### 7. Change
+
+Edit the project.
+
+- **S implement**: scoped change, records touched files. `todo` · ps-implement, sp subagent-driven-development
+  - ↳ implement-tdd: red → green → refactor.
+  - ↳ ui-change: views, states, styling, accessibility.
+    - ↳ react-component: component, props, stories/tests, house primitives.
+  - ↳ api-change: handler, validation at boundary, contract tests.
+  - ↳ data-migration: reversible, staged, backfill, rollback.
+  - ↳ dependency-change: add/upgrade/remove, changelog review, breaking changes.
+  - ↳ refactor-change: behavior-preserving, migrate callers then delete old API.
+  - ↳ docs-change: README, guides, ADR, changelog.
+  - ↳ ci-change: pipeline, build config, dev environment.
+  - ↳ cleanup: dead code, comments (ps-clean-comments), flags.
+- **S measure-loop**: one hypothesis per attempt, keep only measured wins. `todo` · ps-measure-loop
+- **S rollback**: revert only this run's files. `todo` · ps-rollback
+
+### 8. Verify
+
+Prove it works. Claims are not evidence.
+
+- **S checks**: project checks (lint, types, tests). `todo` · ps-run-checks
+- **S verify-surface**: independent proof on the real surface. `todo` · ps-verify-surface, sp verification-before-completion
+  - ↳ verify-ui: drive the app, screenshots.
+  - ↳ verify-visual-parity: pixel diff against a frozen baseline (ps-visual-parity).
+  - ↳ verify-perf: measure against a baseline (ps-benchmark-checklist).
+- **S build-and-prove**: implement → checks → verify-surface, loop on failure. `todo` · ps-build-and-prove
+- **W add-tests**: cover a gap or untested risk. `todo` · new, ps-principle-test-behavior-not-implementation
+- **W verification-skill**: write a reusable skill that drives the app. `todo` · ps-verification-skill
+
+### 9. Review
+
+Independent judgment of a change.
+
+- **W review**: risk map, parallel reviewers, verifier keeps only reproduced findings. `todo` · ps-review, sp requesting-code-review
+  - ↳ security-review: trust boundaries, authz, secrets (OWASP).
+  - ↳ api-review: compatibility, contract.
+  - ↳ perf-review
+- **S respond-to-review**: evaluate feedback on evidence, fix or justify. `todo` · sp receiving-code-review, ps-address-threads
+
+### 10. Deliver
+
+Get the change out. External effects own their gates.
+
+- **W open-pr**: commits, title, body, push. `todo` · ps-ship-pr, ps-write-pr
+- **W babysit-pr**: CI, conflicts, review threads until merge-ready. `todo` · ps babysit, ps-fix-ci
+- **W release**: version, changelog, tag, publish. `todo` · new
+- **S finish-branch**: verify, then merge / PR / keep / discard. `todo` · sp finishing-a-development-branch
+- **S isolate**: worktree with a passing baseline. `todo` · sp using-git-worktrees, omos worktrees
+
+### 11. Learn
+
+Close the loop.
+
+- **S summarize**: what changed, evidence, decisions, next step. `todo` · ps-summarize, ps-ketchup
+- **W encode-lesson**: turn a repeated mistake into structure (lint, type, test). `todo` · ps-encode-lesson
+- **W eval**: blind-test a skill or prompt change. `todo` · ps-eval
+- **W worktree-cleanup** `todo` · ps-worktree-cleanup
+
+## Recipes
+
+Default chains the router starts from; stages in brackets are dropped for small requests.
+
+| Recipe | Default chain | Opinions |
+|---|---|---|
+| feature | [triage] → [clarify] → [spec] → design → [plan] → build-and-prove → [review] → [open-pr] | design gate before code |
+| bug fix | reproduce → root-cause → build-and-prove → [open-pr] | no fix without repro or human waiver; verify reruns the repro |
+| refactor | pin-behavior → design → build-and-prove (refactor-change) → keep gate | roll back if not easier to read |
+| performance | verify-perf baseline → root-cause → measure-loop | keep only measured wins |
+| upgrade | triage → plan → build-and-prove (dependency-change) → [review] | |
+| question | explain / history | read-only |
+| review only | review | report, no fixes |
+| release | checks → release | |
+
+## Router
+
+- **W factory**: triage → plan a chain from available workflows → approval → handoff. `done (as ps-factory)` · ps-factory
+
+## Later (not repo-centric)
+
+Production operations, incidents, monitoring, product discovery.
+
+## Skills
+
+To be filled per node during deep dives. Cross-cutting candidates: ps-worker, ps-principle-*, sp test-driven-development, sp verification-before-completion, omos verification-planning, omos step-back, OWASP checklists.
