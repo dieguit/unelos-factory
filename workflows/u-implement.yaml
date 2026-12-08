@@ -1,5 +1,5 @@
 name: u-implement
-description: "Sub-workflow: implement an agreed change from brief.md, using plan.md and design.md when given. Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
+description: "Implement an agreed change from brief.md (using plan.md and design.md when given) and prove it: build, project checks, independent verification on the real surface. Scales from a one-line fix to a multi-task plan. Ends done, blocked or needs-design."
 start: build
 inputs: [brief.md, plan.md, design.md]
 nodes:
@@ -9,7 +9,31 @@ nodes:
     execution: subagent
     inputs: [brief.md, plan.md, design.md]
     outputs: [change.md]
-    next: {done: done, next-task: build, blocked: blocked, needs-design: needs-design}
+    next: {done: checks, next-task: build, blocked: stuck, needs-design: needs-design}
+  stuck:
+    type: human-gate
+    description: The build is blocked (see change.md). Reject with guidance to try again; approve to stop here.
+    inputs: [change.md]
+    next: {approved: blocked, rejected: build}
+  checks:
+    task: u-run-checks
+    agent: u-verifier
+    execution: subagent
+    inputs: [brief.md, change.md]
+    outputs: [checks.md]
+    next: {pass: verify, fail: build}
+  verify:
+    task: u-verify
+    agent: u-verifier
+    execution: subagent
+    inputs: [brief.md, plan.md, design.md, change.md]
+    outputs: [verification.md]
+    next: {pass: done, fail: build, inconclusive: verify-gate}
+  verify-gate:
+    type: human-gate
+    description: Verification was inconclusive (see verification.md). Approve to accept the change as is; reject with guidance to verify again.
+    inputs: [change.md, verification.md]
+    next: {approved: done, rejected: verify}
   done: {type: end}
   blocked: {type: end}
   needs-design: {type: end}

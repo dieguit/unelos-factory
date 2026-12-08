@@ -94,7 +94,7 @@ Order the work into verifiable units.
 
 Edit the project.
 
-- **S implement**: scoped change, records touched files. `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
+- **S implement**: build → checks → verify, loops on failure (pstack build-and-prove merged in). `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
   - ↳ implement-tdd: red → green → refactor.
   - ↳ ui-change: views, states, styling, accessibility.
     - ↳ react-component: component, props, stories/tests, house primitives.
@@ -112,12 +112,12 @@ Edit the project.
 
 Prove it works. Claims are not evidence.
 
-- **S checks**: project checks (lint, types, tests). `todo` · ps-run-checks
-- **S verify-surface**: independent proof on the real surface. `todo` · ps-verify-surface, sp verification-before-completion
+- **S checks**: project checks (lint, types, tests). `drafted` (task u-run-checks, used by implement) · ps-run-checks
+- **S verify-surface**: independent proof on the real surface. `drafted` (task u-verify, used by implement) · ps-verify-surface, sp verification-before-completion
   - ↳ verify-ui: drive the app, screenshots.
   - ↳ verify-visual-parity: pixel diff against a frozen baseline (ps-visual-parity).
   - ↳ verify-perf: measure against a baseline (ps-benchmark-checklist).
-- **S build-and-prove**: implement → checks → verify-surface, loop on failure. `todo` · ps-build-and-prove
+- build-and-prove: merged into Change → implement.
 - **W add-tests**: cover a gap or untested risk. `todo` · new, ps-principle-test-behavior-not-implementation
 - **W verification-skill**: write a reusable skill that drives the app. `todo` · ps-verification-skill
 
@@ -156,11 +156,11 @@ Default chains the router starts from; stages in brackets are dropped for small 
 
 | Recipe | Default chain | Opinions |
 |---|---|---|
-| feature | [triage] → [clarify] → [spec] → design → [plan] → build-and-prove → [review] → [open-pr] | design gate before code |
-| bug fix | reproduce → root-cause → build-and-prove → [open-pr] | no fix without repro or human waiver; verify reruns the repro |
-| refactor | pin-behavior → design → build-and-prove (refactor-change) → keep gate | roll back if not easier to read |
+| feature | [triage] → [clarify] → [spec] → design → [plan] → implement → [review] → [open-pr] | design gate before code |
+| bug fix | reproduce → root-cause → implement → [open-pr] | no fix without repro or human waiver; verify reruns the repro |
+| refactor | pin-behavior → design → implement (refactor-change) → keep gate | roll back if not easier to read |
 | performance | verify-perf baseline → root-cause → measure-loop | keep only measured wins |
-| upgrade | triage → plan → build-and-prove (dependency-change) → [review] | |
+| upgrade | triage → plan → implement (dependency-change) → [review] | |
 | question | explain / history | read-only |
 | review only | review | report, no fixes |
 | release | checks → release | |

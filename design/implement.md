@@ -2,30 +2,35 @@
 
 Status: drafted, loads with `unelos inspect`; not run yet.
 
-Generic sub-workflow for implementing any agreed change. Specializations (ui-change, api-change, ...) reuse this shape and add skills, possibly a domain agent, and extra inner checks.
+Generic sub-workflow for implementing and proving any agreed change. Specializations (ui-change, api-change, ...) copy this shape and swap build skills, possibly a domain agent, and the verify method.
 
 ## Scope
 
-Owns: set up context, read around, break down, inner loop (test → code → run → fix), follow the ripple (callers, types, config, fixtures, docs), hold scope, self-review the diff.
+Owns: build (read around, break down, inner loop, ripple, scope, self-review), project checks, independent verification. pstack's build-and-prove is merged in: every caller wants the change proven, and a specialization (ui-change, ...) swaps build skills and verify method in one place.
 
-Not owned: full checks and real-surface proof (Verify), independent review (Review), commits/PR (Deliver), approach approval (Design + router gate), worktree setup (Deliver: isolate).
+Not owned: independent review (Review), commits/PR (Deliver), approach approval (Design + router gate), worktree setup (Deliver: isolate).
 
 ## Shape
 
 ```
-implement (S)
+u-implement (S)
   inputs: brief.md · optional: plan.md, design.md   (missing ones never block)
-  build ──done──────────▶ end: done
-    │──next-task──▶ build          (task loop: plan has more tasks)
-    │──blocked────▶ end: blocked   (caller decides)
-    └──needs-design▶ end: needs-design (no design and one is needed, or the given one is wrong)
-  outputs: change.md
+  build ─done→ checks ─pass→ verify ─pass→ end: done
+    │next-task → build   │fail → build  │fail → build
+    │blocked → stuck gate (reject: retry with guidance · approve: end blocked)
+    │needs-design → end: needs-design
+                                        │inconclusive → verify-gate (approve: done · reject: verify again)
+  outputs: change.md, checks.md, verification.md
 ```
 
-- `build` is one task, one generic `builder` agent. Its steps share one working context; nodes only pay off for a different agent, a human gate, fan-out or a context reset, and those already exist as other activities.
-- No human gates inside. Gates live before code (router, by risk), in recipes, on `blocked` (caller) and in Deliver.
-- Task loop: one plan task per pass; progress in change.md. No plan: one pass.
-- `needs-design`: when the approach is not obvious (several viable options with consequences, new data shape, public API), do not guess.
+- build: one task, agent u-builder. Its steps share one working context; nodes only pay off for a different agent, a human gate, fan-out or a context reset.
+- checks: mechanical, runs only commands the project defines; never fixes.
+- verify: independent; proof from design/plan "how to prove it", else from brief (acceptance criteria, repro). Scaled: user-visible → real surface; internal → one direct check beyond existing checks; plus one adjacent path. No pass without evidence.
+- Gates inside: stuck (blocked) and verify-gate (inconclusive), so a retry keeps its context. No other gates; approach gates are placed before by the router.
+- needs-design ends the workflow. Inline chains cannot route backward, so in a chain it maps to stop; recipe workflows can loop to their own design node.
+- Task loop: one plan task per build pass; checks and verify run once after the last task.
+- Retry cap: fifth failed round → blocked (prompt-level, in u-implementing).
+- Agents: u-builder (smart), u-verifier (balanced; Unelos sets models per agent, so checks and verify share one).
 
 ## Size × risk
 
@@ -69,4 +74,4 @@ Candidate build principles: fix-root-causes, laziness-protocol / subtract-before
 
 ## Files
 
-workflows/u-implement.yaml · tasks/u-build · agents/u-builder · skills/u-{implementing,smallest-change,boundary-and-types,test-behavior,prove-it,worker}
+workflows/u-implement.yaml · tasks/u-{build,run-checks,verify} · agents/u-{builder,verifier} · skills/u-{implementing,smallest-change,boundary-and-types,test-behavior,prove-it,worker}

@@ -1,0 +1,8 @@
+description: "Run the project's checks and report results verbatim."
+outcomes: [pass, fail]
+instructions: |
+  Find the project's build, lint, typecheck and test commands in its docs (AGENTS.md, CLAUDE.md, README, CI config) and brief.md. Run them, scoped to the files in change.md when the project supports it. Do not invent commands; a check the project does not define is listed as "not available", not run and not a failure. Do not fix anything and do not rerun a failure to make it pass.
+
+  Write checks.md: each command, its exit status and the relevant output, then the checks not available. A command that fails or cannot run is a failure, with the reason. Choose `pass` only when every command passed, else `fail`.
+
+  On re-entry, update your outputs in place using the feedback you received.
