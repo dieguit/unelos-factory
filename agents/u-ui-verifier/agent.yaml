@@ -1,0 +1,8 @@
+instructionsFile: instructions.md
+skills:
+- u-worker
+- u-prove-it
+- u-ui-verifying
+mcps:
+- playwright
+model: balanced

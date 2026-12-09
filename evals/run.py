@@ -63,7 +63,7 @@ def main():
         n for n in names if Path(d) == FACTORY and n not in ("agents", "skills", "tasks", "workflows")])
     (proj / ".unelos/project.yaml").write_text("{}\n")
     git(proj, "init", "-q")
-    (proj / ".git/info/exclude").write_text(".unelos/\n")
+    (proj / ".git/info/exclude").write_text(".unelos/\nopencode.json\n")
     git(proj, "add", "-A")
     git(proj, "commit", "-qm", "seed")
     if "patch" in case:
@@ -140,6 +140,7 @@ def main():
         transcript = out / f"{step:02d}-{node.replace('/', '_')}.jsonl"
         say(f"- `{node}` ({packet['agent']}, {model}): starting → `{transcript.name}`")
         try:
+            enable_mcps(proj, packet.get("mcps", []))
             text, session = worker(f"{WORKER_HANDOFF}\n\n{pkg['workerPrompt']}", model, proj, transcript)
             result = parse(text)
             corrected = False
@@ -193,6 +194,27 @@ def main():
 
 def git(cwd, *argv):
     return subprocess.run(["git", *argv], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def enable_mcps(proj, ids):
+    """Give this step's worker the MCP servers its agent declares, as the harness does, via project config."""
+    import yaml
+    config = proj / "opencode.json"
+    config.unlink(missing_ok=True)
+    servers = {}
+    for mcp_id in ids:
+        d = yaml.safe_load((REAL_HOME / ".config/unelos/mcps" / f"{mcp_id}.yaml").read_text())
+        if d.get("type") == "local":
+            command = list(d["command"])
+            if mcp_id == "playwright":
+                command.append("--headless")  # unattended evals must not open windows on the desktop
+            servers[mcp_id] = {"type": "local", "command": command, "enabled": True,
+                               **({"environment": d["environment"]} if d.get("environment") else {})}
+        else:
+            servers[mcp_id] = {"type": "remote", "url": d["url"], "enabled": True,
+                               **({"headers": d["headers"]} if d.get("headers") else {})}
+    if servers:
+        config.write_text(json.dumps({"$schema": "https://opencode.ai/config.json", "mcp": servers}))
 
 
 def worker(prompt, model, cwd, transcript, session=None, *, timeout=WORKER_TIMEOUT):

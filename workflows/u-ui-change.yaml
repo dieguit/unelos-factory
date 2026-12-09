@@ -1,0 +1,44 @@
+name: u-ui-change
+description: "Implement and prove a user-facing UI change: build with the house design system and a browser self-check, project checks, independent browser verification with screenshots, then a visual review by a person. Uses plan.md and design.md when available. Ends done, blocked or needs-design."
+inputs: [plan.md, design.md]
+start: build
+nodes:
+  build:
+    task: u-build
+    agent: u-ui-builder
+    execution: subagent
+    inputs: [plan.md, design.md]
+    outputs: [change.md]
+    next: {done: checks, next-task: build, blocked: stuck, needs-design: needs-design}
+  stuck:
+    type: human-gate
+    description: The build is blocked (see change.md). Reject with guidance to try again; approve to stop here.
+    inputs: [change.md]
+    next: {approved: blocked, rejected: build}
+  checks:
+    task: u-run-checks
+    agent: u-verifier
+    execution: subagent
+    inputs: [change.md]
+    outputs: [checks.md]
+    next: {pass: verify, fail: build}
+  verify:
+    task: u-verify
+    agent: u-ui-verifier
+    execution: subagent
+    inputs: [change.md, checks.md]
+    outputs: [verification.md]
+    next: {pass: visual-review, fail: build, inconclusive: verify-gate}
+  verify-gate:
+    type: human-gate
+    description: Verification was inconclusive (see verification.md). Approve to accept the change as is; reject with guidance to verify again.
+    inputs: [change.md, verification.md]
+    next: {approved: visual-review, rejected: verify}
+  visual-review:
+    type: human-gate
+    description: Look at the screenshots in verification.md. Approve to accept the UI; reject with what to change and the build runs again.
+    inputs: [change.md, verification.md]
+    next: {approved: done, rejected: build}
+  done: {type: end}
+  blocked: {type: end}
+  needs-design: {type: end}

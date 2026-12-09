@@ -33,6 +33,7 @@ Turn an incoming request into something actionable.
   - ↳ triage-bug-report: adds quick repro attempt.
   - ↳ triage-epic: splits into slices.
 - **W clarify**: turn a vague idea into a shared understanding through questions. `todo` · sp brainstorming, omos interview
+  - optional visual companion: show mockups/prototypes when a question is better seen than read (sp visual-companion).
   - T restate: goal, scope, non-goals in own words (ps-in-your-own-words).
   - T ask: one question at a time, with suggested answers.
 
@@ -96,7 +97,7 @@ Edit the project.
 
 - **S implement**: build → checks → verify, loops on failure (pstack build-and-prove merged in). `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
   - ↳ implement-tdd: red → green → refactor.
-  - ↳ ui-change: views, states, styling, accessibility.
+  - ↳ ui-change: views, states, styling, accessibility; builder self-checks and verifier proves in a real browser (Playwright MCP), screenshots for a visual-review gate. `drafted` (workflow u-ui-change, skills u-ui-building/u-ui-verifying)
     - ↳ react-component: component, props, stories/tests, house primitives.
   - ↳ api-change: handler, validation at boundary, contract tests.
   - ↳ data-migration: reversible, staged, backfill, rollback.

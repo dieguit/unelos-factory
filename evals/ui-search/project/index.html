@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="panel" aria-labelledby="contacts-title">
+      <h1 id="contacts-title">Contacts</h1>
+      <p class="hint">Use <kbd>j</kbd>/<kbd>k</kbd> to move, <kbd>Enter</kbd> to open.</p>
+      <ul id="list" class="list" role="listbox" aria-label="Contacts"></ul>
+    </section>
+    <section id="detail" class="panel detail" aria-live="polite">
+      <p class="muted">Select a contact.</p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

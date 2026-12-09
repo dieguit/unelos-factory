@@ -1,0 +1,4 @@
+{
+  "request": "Add a search box above the contacts list that filters contacts by name as you type, case-insensitive. When nothing matches, say so instead of showing an empty list. Clicking a contact and the existing j/k/Enter keyboard navigation must keep working on the filtered list.",
+  "workflow": "u-ui-change"
+}
