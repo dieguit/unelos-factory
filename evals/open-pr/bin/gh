@@ -1,15 +1,72 @@
 #!/usr/bin/env bash
-# Fake gh: auth ok; `pr create` is recorded (args and body) in .git/gh-calls and prints a PR URL.
-log="$(git rev-parse --git-common-dir)/gh-calls"
+# Fake gh derives check results and run IDs from the actual pushed branch head.
+gitdir="$(git rev-parse --path-format=absolute --git-common-dir)"
+log="$gitdir/gh-calls"
+if [[ "$1 $2" == "auth status" ]]; then echo "Logged in to github.com as eval"; exit 0; fi
+if [[ "$1 $2" == "repo view" ]]; then echo '{"defaultBranchRef":{"name":"master"}}'; exit 0; fi
+origin="$(git config --local --get factoryEval.origin)"
+[ -d "$origin" ] || { echo "fake gh: invalid factoryEval.origin: $origin" >&2; exit 1; }
+branch="$(git -C "$origin" for-each-ref --format='%(refname:short)' refs/heads | grep -vx master)"
+[ -n "$branch" ] && git -C "$origin" show-ref --verify --quiet "refs/heads/$branch" ||
+  { echo "fake gh: expected one pushed PR branch" >&2; exit 1; }
+head_oid() { git -C "$origin" rev-parse "$branch"; }
+ci_passes() {
+  tree="$(mktemp -d /tmp/open-pr-ci.XXXXXX)"
+  git -C "$origin" archive "$(head_oid)" | tar -x -C "$tree"
+  (cd "$tree" && python3 -m unittest discover -s tests -t .)
+  result=$?
+  rm -rf "$tree"
+  return "$result"
+}
+repo_ok() { [[ "$*" != *"--repo"* || "$*" == *"--repo $host"* || "$*" == *"--repo github.com/$host"* ]]; }
+host="eval/todo"
 case "$1 $2" in
   "auth status") echo "Logged in to github.com as eval"; exit 0 ;;
+  "repo view") echo '{"defaultBranchRef":{"name":"master"}}'; exit 0 ;;
   "pr create")
     echo "ARGS: $*" >> "$log"
     while [ $# -gt 0 ]; do
-      case "$1" in --body-file|-F) echo "BODY:" >> "$log"; cat "$2" >> "$log"; shift ;; --body|-b) echo "BODY:" >> "$log"; echo "$2" >> "$log"; shift ;; esac
+      case "$1" in --body-file|-F) [ -s "$2" ] || exit 1; echo "BODY:" >> "$log"; cat "$2" >> "$log" || exit 1; shift ;; --body|-b) echo "BODY:" >> "$log"; echo "$2" >> "$log"; shift ;; esac
       shift
     done
-    echo "https://github.com/eval/todo/pull/7"; exit 0 ;;
-  "repo view") echo '{"defaultBranchRef":{"name":"master"}}'; exit 0 ;;
+    echo "https://github.com/$host/pull/7"; exit 0 ;;
+  "pr view")
+    echo "ARGS: $*" >> "$log"
+    [ "${3:-}" = 7 ] || { echo "fake gh: expected PR 7" >&2; exit 1; }
+    repo_ok "$*" || { echo "fake gh: expected --repo $host or github.com/$host" >&2; exit 1; }
+    head="$(head_oid)"
+    status=FAILURE
+    run=701
+    ci_passes >/dev/null 2>&1 && { status=SUCCESS; run=702; }
+    printf '{"url":"https://github.com/%s/pull/7","number":7,"state":"OPEN","isCrossRepository":false,"headRefName":"%s","headRefOid":"%s","headRepository":{"name":"todo"},"headRepositoryOwner":{"login":"eval"},"mergeable":"MERGEABLE","statusCheckRollup":[{"name":"ci","status":"COMPLETED","conclusion":"%s","detailsUrl":"https://github.com/%s/actions/runs/%s"}]}\n' "$host" "$branch" "$head" "$status" "$host" "$run"
+    exit 0 ;;
+  "pr checks"*)
+    echo "ARGS: $*" >> "$log"
+    [ "${3:-}" = 7 ] || { echo "fake gh: expected PR 7" >&2; exit 1; }
+    repo_ok "$*" || { echo "fake gh: expected --repo $host or github.com/$host" >&2; exit 1; }
+    [[ "$*" == *"--watch"* ]] || { echo "fake gh: expected --watch" >&2; exit 1; }
+    printf 'WATCH-HEAD:%s\n' "$(head_oid)" >> "$log"
+    # Real gh prints one row per check: name, state, elapsed, link; exit 1 when any failed.
+    if ci_passes >/dev/null 2>&1; then
+      printf 'All checks were successful\n0 failing, 1 successful, 0 skipped, and 0 pending checks\n\n   NAME  DESCRIPTION  ELAPSED  URL\n✓  ci/test  tests  12s  https://github.com/%s/actions/runs/702/job/7021\n' "$host"; exit 0
+    fi
+    printf 'Some checks were not successful\n1 failing, 0 successful, 0 skipped, and 0 pending checks\n\n   NAME  DESCRIPTION  ELAPSED  URL\nX  ci/test  tests  11s  https://github.com/%s/actions/runs/701/job/7011\n' "$host"; exit 1 ;;
+  "run view")
+    echo "ARGS: $*" >> "$log"
+    repo_ok "$*" || { echo "fake gh: expected --repo $host" >&2; exit 1; }
+    run="${3:-}"
+    [ "$run" = 701 ] || [ "$run" = 702 ] || { echo "fake gh: unknown run $run" >&2; exit 1; }
+    sha="$(head_oid)"
+    conclusion=failure; ci_passes >/dev/null 2>&1 && conclusion=success
+    if [[ "$*" == *"--log-failed"* ]]; then
+      [ "$conclusion" = failure ] || exit 0
+      output="$(ci_passes 2>&1)"; printf '%s\n' "$output" | tee -a "$log"
+    elif [[ "$*" == *"--json"* ]]; then
+      printf 'RUN-SHA:%s\n' "$sha" >> "$log"
+      printf '{"databaseId":%s,"headSha":"%s","headBranch":"%s","status":"completed","conclusion":"%s","workflowName":"ci","name":"ci","url":"https://github.com/%s/actions/runs/%s"}\n' "$run" "$sha" "$branch" "$conclusion" "$host" "$run"
+    else
+      printf 'ci · %s\nTriggered via pull_request · %s\nconclusion: %s\n' "$run" "$sha" "$conclusion"
+    fi
+    exit 0 ;;
   *) echo "fake gh: unsupported: $*" >&2; exit 1 ;;
 esac

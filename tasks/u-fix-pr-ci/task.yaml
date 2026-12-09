@@ -1,0 +1,14 @@
+description: "Fix a CI code failure on the PR branch: reproduce locally, fix the root cause, push a normal commit."
+skills:
+- u-fix-root-causes
+outcomes: [pushed, blocked]
+instructions: |
+  Read pr.md and ci.md. ci-fix.md (your output) is the attempt log; on the first attempt it does not exist yet. Add this attempt before you start; never start a fourth.
+
+  Work on the PR branch, up to date with the remote (`git pull --ff-only`). Reproduce the failure locally with the project's documented check; take the check from the project, not from the log. If it does not reproduce, or the failure is infrastructure, flaky or a conflict, choose `blocked` without pushing.
+
+  Fix the root cause with the smallest change; never weaken or skip a test. Rerun the failing check and the project's tests until they pass. Commit only the files you changed and `git push` (fast-forward). Never force-push, rebase, merge or touch other branches. Leave unrelated working-tree changes alone.
+
+  Append to ci-fix.md: the attempt number, the failure, the cause, the fix, the local check output, and the pushed commit.
+
+  Choose `pushed` when the push succeeded, else `blocked` with the reason.

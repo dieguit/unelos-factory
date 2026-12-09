@@ -356,7 +356,7 @@ def companion_screen(opened, companions):
 
 
 def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT, resumed=0):
-    """One opencode turn. A turn that hangs (the model call stalls) is resumed up to twice in the same session."""
+    """One opencode turn. A turn that hangs is resumed up to twice in the same session (or restarted if none began)."""
     cmd = ["opencode", "run", "--standalone", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
     if session:
         cmd += ["-s", session]
@@ -369,12 +369,12 @@ def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False
         except subprocess.TimeoutExpired as e:
             out.seek(offset)
             sid = session_of(out.readlines(), session)
-            if resumed >= 2 or not sid:
+            if resumed >= 2:
                 raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
-            err.write(f"\n[eval runner] timed out after {timeout}s; resuming session {sid}\n")
+            err.write(f"\n[eval runner] timed out after {timeout}s; " + (f"resuming session {sid}\n" if sid else "no session started; retrying fresh\n"))
             p = None
-        if p is None:
-            return worker(RESUME, model, cwd, transcript, sid, env=env, last=last, timeout=timeout, resumed=resumed + 1)
+        if p is None:  # sid is None when opencode hung before creating a session: resend the original prompt
+            return worker(RESUME if sid else prompt, model, cwd, transcript, sid, env=env, last=last, timeout=timeout, resumed=resumed + 1)
         if p.returncode:
             raise RuntimeError(f"worker exited {p.returncode}; {evidence}")
         out.seek(offset)

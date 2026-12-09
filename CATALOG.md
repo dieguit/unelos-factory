@@ -133,7 +133,7 @@ Independent judgment of a change.
 
 Get the change out. External effects own their gates.
 
-- **W open-pr**: write-pr (branch, files, title, body from evidence) → send-gate → open (branch, listed files only, push, gh pr create) → opened | open-gate. Never merges or force-pushes. `drafted` (workflow u-open-pr) · ps-ship-pr, ps-write-pr
+- **W open-pr**: draft → approval → open → background CI watch. Auto-fix reproducible code failures on the same PR branch, at most three attempts; send blocked cases to a gate. Never merges or force-pushes. `drafted` (workflow u-open-pr) · ps-ship-pr, ps-write-pr
 - **W babysit-pr**: CI, conflicts, review threads until merge-ready. `todo` · ps babysit, ps-fix-ci
 - **W release**: version, changelog, tag, publish. `todo` · new
 - **S finish-branch**: verify, then merge / PR / keep / discard. `todo` · sp finishing-a-development-branch

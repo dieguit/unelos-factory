@@ -1,5 +1,5 @@
 name: u-open-pr
-description: "Turn finished work into a pull request: draft branch, files, title and body from the run's evidence; you approve; then commit, push and open it with gh. Never merges. Ends opened or not-opened."
+description: "Draft a pull request, open it on approval, then watch CI in a background shell job and fix code failures automatically (up to 3 pushes). Never merges. Ends green, not-green or not-opened."
 inputs: [change.md, verification.md, diagnosis.md, spec.md]
 start: write
 nodes:
@@ -12,7 +12,7 @@ nodes:
     next: send-gate
   send-gate:
     type: human-gate
-    description: Approve to commit, push and open the PR in pr-draft.md; reject with changes to the draft.
+    description: Approve to open the drafted PR and let CI failures be fixed with up to 3 pushes to its branch; reject with changes to the draft.
     inputs: [pr-draft.md]
     next: {approved: open, rejected: write}
   open:
@@ -21,11 +21,36 @@ nodes:
     execution: subagent
     inputs: [pr-draft.md]
     outputs: [pr.md]
-    next: {opened: opened, blocked: open-gate}
+    next: {opened: watch, blocked: open-gate}
   open-gate:
     type: human-gate
     description: The PR could not be opened (see pr.md). Fix the cause, then reject to try again; approve to stop without a PR.
     inputs: [pr.md]
     next: {approved: not-opened, rejected: open}
-  opened: {type: end}
+  watch:
+    task: u-watch-pr-ci
+    agent: u-builder
+    execution: subagent
+    inputs: [pr.md]
+    outputs: [ci.md]
+    next: {green: green, failed: fix, blocked: ci-gate}
+  fix:
+    task: u-fix-pr-ci
+    agent: u-builder
+    execution: subagent
+    inputs: [pr.md, ci.md]
+    outputs: [ci-fix.md]
+    next: {pushed: watch, blocked: fix-gate}
+  ci-gate:
+    type: human-gate
+    description: The PR is open but CI did not clear (see ci.md). Approve to stop without green CI; reject after addressing the blocker to watch CI again.
+    inputs: [pr.md, ci.md]
+    next: {approved: not-green, rejected: watch}
+  fix-gate:
+    type: human-gate
+    description: The PR is open but the automatic repair stopped (see ci-fix.md). Approve to stop without green CI; reject after addressing the blocker to watch CI again.
+    inputs: [pr.md, ci.md, ci-fix.md]
+    next: {approved: not-green, rejected: watch}
+  green: {type: end}
+  not-green: {type: end}
   not-opened: {type: end}

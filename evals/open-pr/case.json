@@ -1,5 +1,5 @@
 {
-  "request": "Open a PR for my uncommitted fix: `todo done 0` used to mark the last item; now it is rejected.",
+  "request": "Open a PR for my uncommitted fix: `todo done 0` and negative indexes used to mark items from the end; now they are rejected.",
   "workflow": "u-open-pr",
   "project": "../todo-priorities/project",
   "patch": "change.patch",

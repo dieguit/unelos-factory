@@ -1,11 +1,12 @@
-description: "Write the pull request (branch, files, title, body) for finished work from the run's evidence. Do not run git commands that change anything."
+description: "Write the pull request (branch, files, title, body) for finished work from the run's evidence. Change nothing."
 instructions: |
-  Read the request and whichever of change.md, verification.md, diagnosis.md and spec.md are present; any may be missing: use `git status` and `git diff` instead, never ask for them. Read the project's contributing docs and recent commit messages for conventions.
+  Read the request and whichever of change.md, verification.md, diagnosis.md and spec.md are present; any may be missing: use `git status` and `git diff` instead, never ask for them. Follow the project's contributing docs and recent commit messages for conventions.
 
-  Write pr-draft.md:
-  - **Branch:** a new branch name in the project's style. **Base:** the branch currently checked out.
-  - **Files:** every file to commit, from change.md or the diff. Only files that belong to this change; list anything else in the working tree under "Left out".
-  - **Commit message** and **Title** in the project's convention (a conventional-commit title when there is none), naming the real symbol the change is about.
-  - **Body**, under 40 lines, these headings in order, empty ones dropped: Why (the problem, linked to the report), What changed, How it was verified (commands and results from verification.md, or "not verified" when there is none; never invent a check), Risk (what else this touches).
+  Write pr-draft.md, metadata first, one per line:
+  - `Branch:` a new branch name in the project's style. `Base:` the branch currently checked out.
+  - `Files:` then one repo-relative path per bullet: only files that belong to this change. Anything else in the working tree goes under `Left out:`.
+  - `Commit message:` and `Title:` (conventional commits when the project has no convention), naming the real symbol the change is about.
+
+  Then a line `## Body`, exactly once; everything after it is the PR body, under 40 lines: `### Why`, `### What changed`, `### How it was verified` (commands and results from verification.md, or "not verified"; never invent a check), `### Risk`. Drop empty sections.
 
   On re-entry, update pr-draft.md in place from the feedback.
