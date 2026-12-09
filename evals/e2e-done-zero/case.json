@@ -1,0 +1,6 @@
+{
+  "request": "Bug: `todo done 0` marks the last item as done instead of rejecting the index.",
+  "workflow": "u-route",
+  "project": "../todo-priorities/project",
+  "follow": true
+}

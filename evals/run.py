@@ -12,10 +12,11 @@ A case dir holds:
               optional "stubs": {"<node>": {"outcome": "...", "files": {"<output>": "<case file>"}}}
                 replaces that node's first visit: copies the files to its outputs, no worker,
               optional "project": "<path>" seed project relative to the case (default project/),
-              optional "patch": "<case file>" applied after committing the seed
+              optional "patch": "<case file>" applied after committing the seed,
+              optional "follow": true starts the finished run's handoff as the next run, as the harness does
   project/    seed project, copied fresh and git-initialised per run
   accept.sh   run in the project after the workflow finishes; exit 0 = pass.
-              Env: ARTIFACTS (the run's artifact dir), OUTCOMES (file, one "<node> <outcome>" per line),
+              Env: ARTIFACTS (the first run's artifact dir; followed runs are in artifacts-<runId>/), OUTCOMES (file, one "<node> <outcome>" per line),
               CONVERSATION (main-node transcript, markdown), COMPANION (visual companion session dirs, one per line),
               HANDOFF (the finished run's handoff as the engine validated it: arguments or error)
 
@@ -111,17 +112,26 @@ def main():
             raise SystemExit(f"unelos {argv[0:2]} failed: {data['error']}")
         return data
 
-    if "steps" in case:
-        (tmp / "steps.yaml").write_text(json.dumps({"steps": case["steps"]}))
-        started = unelos("execution", "start", "--steps-file", str(tmp / "steps.yaml"))
-    else:
-        started = unelos("execution", "start", case["workflow"])
-    run = started["runId"]
-    # The CLI cannot pass a request (only the harness MCP can); set it before the first packet.
-    state = home / ".config/unelos/runs" / run / "state.json"
-    data = json.loads(state.read_text())
-    data["request"] = case["request"]
-    state.write_text(json.dumps(data))
+    def start(arguments):
+        """Start a run through the controller MCP, as the harness does (it alone takes request, from, context)."""
+        ctx = {"harness": "opencode", "sessionId": "eval", "project": str(proj), "role": "controller"}
+        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26",
+                 "capabilities": {}, "clientInfo": {"name": "factory-eval", "version": "1"}}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                 "params": {"name": "start", "arguments": {**arguments, "unelos_context": ctx}}}]
+        p = subprocess.run([args.unelos, "mcp"], input="".join(json.dumps(m) + "\n" for m in msgs), capture_output=True,
+                           text=True, cwd=proj, env=dict(os.environ, HOME=str(home)), timeout=60)
+        reply = next((json.loads(l) for l in p.stdout.splitlines() if l.startswith("{") and json.loads(l).get("id") == 2), None)
+        data = json.loads(reply["result"]["content"][0]["text"]) if reply and "result" in reply else {"error": p.stdout + p.stderr}
+        if "error" in data:
+            raise SystemExit(f"unelos start failed: {data['error']}")
+        return data["runId"]
+
+    unelos("session", "activate", "--harness", "opencode", "--session", "eval", "--mode", "new")
+    target = {"steps": case["steps"]} if "steps" in case else {"workflow": case["workflow"]}
+    run = start({**target, "request": case["request"]})
+    runs_seen = [run]
     say(f"# {case_dir.name} ({run})\n\nRequest: {case['request']}\n")
 
     answers = list(case.get("answers", []))
@@ -142,6 +152,11 @@ def main():
             if pkg.get("handoff"):
                 (out / "handoff.json").write_text(json.dumps(pkg["handoff"], indent=2))
                 say(f"Handoff: {json.dumps(pkg['handoff'].get('arguments') or pkg['handoff'].get('error'))}")
+                if case.get("follow") and pkg["handoff"].get("arguments"):
+                    run = start({**pkg["handoff"]["arguments"], "from": run})
+                    runs_seen.append(run)
+                    say(f"\n## Handoff started {run}\n")
+                    continue
             verdict = None
             break
         node = exp["nodeId"]
@@ -250,9 +265,10 @@ def main():
     else:
         say(f"Stopped after {MAX_STEPS} steps.")
 
-    runs = home / ".config/unelos/runs" / run
-    if runs.exists():
-        shutil.copytree(runs, out / "artifacts", ignore=shutil.ignore_patterns("state.json"))
+    for i, r in enumerate(runs_seen):
+        runs = home / ".config/unelos/runs" / r
+        if runs.exists():
+            shutil.copytree(runs, out / ("artifacts" if i == 0 else f"artifacts-{r}"), ignore=shutil.ignore_patterns("state.json"))
     (out / "diff.patch").write_text(git(proj, "diff"))
     conversation.close()
     companion_screen(opened, companions)
