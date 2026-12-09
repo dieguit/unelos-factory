@@ -38,6 +38,11 @@ REAL_HOME = Path.home()
 RESULT_RE = re.compile(r"<unelos-worker-result>\s*(\{.*?\})\s*</unelos-worker-result>", re.S)
 MAX_STEPS = 40
 WORKER_TIMEOUT = 480
+WORKER_HANDOFF = (
+    "This is an unattended worker invocation. Use tools only to do the task and write its artifacts. "
+    "Send the required result block in your final text, not through a tool. "
+    "Only the eval runner submits results and advances the workflow."
+)
 
 
 def main():
@@ -135,7 +140,7 @@ def main():
         transcript = out / f"{step:02d}-{node.replace('/', '_')}.jsonl"
         say(f"- `{node}` ({packet['agent']}, {model}): starting → `{transcript.name}`")
         try:
-            text, session = worker(pkg["workerPrompt"], model, proj, transcript)
+            text, session = worker(f"{WORKER_HANDOFF}\n\n{pkg['workerPrompt']}", model, proj, transcript)
             result = parse(text)
             corrected = False
             while not result or result.get("status") == "NEEDS_CONTEXT":

@@ -1,0 +1,13 @@
+name: u-design
+description: "Settle the shape of an agreed change in design.md, using spec.md when available. Ends designed; pass design.md to u-plan when planning is needed."
+inputs: [spec.md]
+start: design
+nodes:
+  design:
+    task: u-write-design
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md]
+    outputs: [design.md]
+    next: designed
+  designed: {type: end}

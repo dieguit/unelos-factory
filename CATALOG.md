@@ -74,7 +74,8 @@ Agree on what "done" means.
 
 Choose the shape of the change.
 
-- **W design**: data shape, types, signatures, module edges, order. `todo` · ps-design, ps-architect
+- **W design**: choose an approach, its interfaces and invariants, affected behavior, and how to prove it. `drafted` (workflow u-design) · ps-design, ps-architect
+  - T write-design: read the request and optional spec.md, write design.md, end `designed`. Chain to u-plan by filename or bind design.md explicitly in a separate run.
   - ↳ ui-design: layout, states, interaction, accessibility.
   - ↳ api-design: contract, errors, versioning (OpenAPI).
   - ↳ data-design: schema, invariants, migration path.

@@ -17,8 +17,8 @@ A plan is the set of decisions the builder cannot make alone, in an order that p
 1. **Read the code.** Where each part of the change lives, the conventions, helpers to reuse, every caller and test the change ripples to. A plan that names files that do not exist fails at its first task.
 2. **Find the affected behavior** (u-blast-radius): the existing flows that read, show or rely on what changes, and a decision for each.
 3. **Map the files.** Which files are created or changed and what each owns. Files that change together go in the same task.
-4. **Cut tasks.** A task is the smallest unit with its own proof that a reviewer could accept or reject on its own. Fold setup, config and docs into the task that needs them. Each task ends with the project building and its checks passing.
-5. **Order them.** Each task depends only on earlier ones. Prove-first order: the failing test before the fix, the removal before the reshape, the baseline before the change. Replacing an API: add the new one, migrate callers, delete the old one, as separate tasks.
+4. **Cut tasks.** A task is the smallest unit with its own proof that a reviewer could accept or reject on its own. Fold setup, config and docs into the task that needs them. Each task ends with the project building and its checks passing: a test lands with the code that makes it pass, and a changed interface lands with its callers.
+5. **Order them.** Each task depends only on earlier ones. Prove-first order inside a task: the failing test before the fix. Across tasks: the removal before the reshape, the baseline before the change. Replacing an API: add the new one, migrate callers, delete the old one, as separate tasks.
 6. **Self-review.** Walk the request (and spec) line by line: every requirement maps to a task, nothing extra is planned, every name a task uses is defined by it, an earlier task or existing code, every affected flow has a decision.
 
 Decide what users will see (output formats, labels, numbering, data shape, error behavior) in the plan, with the request's values or a stated default. Leaving it to the builder is a guess, not a choice.

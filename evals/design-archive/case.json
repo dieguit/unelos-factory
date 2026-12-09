@@ -1,0 +1,8 @@
+{
+  "request": "Design and plan todo archiving. Add `todo archive` to move completed items out of the active list, and `todo list --archived` to inspect archived items even after restart. Completed items stay active until archived. Existing todo.json files must work without manual migration. `todo done N` must still mark the item numbered N in the active list. Choose the storage layout and define what happens on an empty or repeated archive. An interrupted archive must not lose or duplicate items. Do not implement.",
+  "project": "../todo-priorities/project",
+  "steps": [
+    {"workflow": "u-design"},
+    {"workflow": "u-plan", "on": {"planned": "next", "trivial": "stop", "needs-design": "stop"}}
+  ]
+}
