@@ -167,7 +167,7 @@ Default chains the router starts from; stages in brackets are dropped for small 
 
 ## Router
 
-- **W factory**: triage → plan a chain from available workflows → approval → handoff. `done (as ps-factory)` · ps-factory
+- **W route**: triage (class, size, risk, clear enough? = would two builders build the same thing) → compose the smallest chain of existing workflows → approve gate → handoff.yaml starts it. Vague requests chain u-clarify → u-route so the agreed spec is routed. `drafted` (workflow u-route, tasks u-triage/u-route) · ps-factory
 
 ## Later (not repo-centric)
 

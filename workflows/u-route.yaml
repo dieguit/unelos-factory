@@ -1,0 +1,26 @@
+name: u-route
+description: "Start here with any request (bug, feature, UI change, review, question, a vague idea): triage it, compose the smallest chain of existing workflows, and on approval start it as the next run. Ends handoff or no-change."
+inputs: [spec.md]
+start: triage
+nodes:
+  triage:
+    task: u-triage
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md]
+    outputs: [triage.md]
+    next: {route: route, no-change: no-change}
+  route:
+    task: u-route
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md, triage.md]
+    outputs: [plan.md, handoff.yaml]
+    next: approve
+  approve:
+    type: human-gate
+    description: Approve to start the chain in plan.md as the next run; reject with changes to revise it.
+    inputs: [triage.md, plan.md, handoff.yaml]
+    next: {approved: handoff, rejected: route}
+  handoff: {type: end}
+  no-change: {type: end}

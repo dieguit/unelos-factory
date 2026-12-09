@@ -16,7 +16,8 @@ A case dir holds:
   project/    seed project, copied fresh and git-initialised per run
   accept.sh   run in the project after the workflow finishes; exit 0 = pass.
               Env: ARTIFACTS (the run's artifact dir), OUTCOMES (file, one "<node> <outcome>" per line),
-              CONVERSATION (main-node transcript, markdown), COMPANION (visual companion session dirs, one per line)
+              CONVERSATION (main-node transcript, markdown), COMPANION (visual companion session dirs, one per line),
+              HANDOFF (the finished run's handoff as the engine validated it: arguments or error)
 
 Each run gets its own temp dir: project copy, factory definitions in .unelos/,
 and an isolated Unelos home, so runs never see each other or real run state.
@@ -47,6 +48,7 @@ WORKER_HANDOFF = (
     "Only the eval runner submits results and advances the workflow."
 )
 MAX_TURNS = 15
+RESUME = "You stopped responding. Continue the task from where you left off; do not redo finished work."
 MAIN_HANDOFF = (
     "You are the main session, talking with the user (in this eval, a simulated user). Do not call Unelos tools. "
     "To say something to the user and wait for their reply, end your turn with your message as plain text "
@@ -137,6 +139,9 @@ def main():
         exp = pkg.get("expected") or {}
         if pkg.get("status") == "finished":
             say(f"Finished at `{(pkg.get('packet') or {}).get('nodeId')}`.")
+            if pkg.get("handoff"):
+                (out / "handoff.json").write_text(json.dumps(pkg["handoff"], indent=2))
+                say(f"Handoff: {json.dumps(pkg['handoff'].get('arguments') or pkg['handoff'].get('error'))}")
             verdict = None
             break
         node = exp["nodeId"]
@@ -254,7 +259,8 @@ def main():
     if verdict is None:
         outcomes.close()
         env = dict(os.environ, ARTIFACTS=str(out / "artifacts"), OUTCOMES=str(out / "outcomes"),
-                   CONVERSATION=str(out / "conversation.md"), COMPANION=str(out / "companion"))
+                   CONVERSATION=str(out / "conversation.md"), COMPANION=str(out / "companion"),
+                   HANDOFF=str(out / "handoff.json"))
         p = subprocess.run(["bash", str(case_dir / "accept.sh")], cwd=proj, capture_output=True, text=True, env=env)
         (out / "accept.log").write_text(p.stdout + p.stderr)
         verdict = "pass" if p.returncode == 0 else "fail"
@@ -324,8 +330,9 @@ def companion_screen(opened, companions):
     return newest.name, newest.read_text()
 
 
-def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT):
-    cmd = ["opencode", "run", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
+def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT, resumed=False):
+    """One opencode turn. A turn that hangs (the model call stalls) is resumed once in the same session."""
+    cmd = ["opencode", "run", "--standalone", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
     if session:
         cmd += ["-s", session]
     stderr = transcript.with_suffix(".stderr")
@@ -335,21 +342,34 @@ def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False
         try:
             p = subprocess.run([*cmd, prompt], cwd=cwd, stdout=out, stderr=err, timeout=timeout, env=env)
         except subprocess.TimeoutExpired as e:
-            raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
+            out.seek(offset)
+            sid = session_of(out.readlines(), session)
+            if resumed or not sid:
+                raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
+            err.write(f"\n[eval runner] timed out after {timeout}s; resuming session {sid}\n")
+            p = None
+        if p is None:
+            return worker(RESUME, model, cwd, transcript, sid, env=env, last=last, timeout=timeout, resumed=True)
         if p.returncode:
             raise RuntimeError(f"worker exited {p.returncode}; {evidence}")
         out.seek(offset)
         lines = out.readlines()
-    texts, sid = [], session
+    texts = [ev["part"].get("text", "") for ev in events(lines) if ev.get("type") == "text"]
+    return "\n".join(texts[-1:] if last else texts), session_of(lines, session)
+
+
+def events(lines):
     for line in lines:
         try:
-            ev = json.loads(line)
+            yield json.loads(line)
         except ValueError:
-            continue
-        sid = ev.get("sessionID", sid)
-        if ev.get("type") == "text":
-            texts.append(ev["part"].get("text", ""))
-    return "\n".join(texts[-1:] if last else texts), sid
+            pass
+
+
+def session_of(lines, session):
+    for ev in events(lines):
+        session = ev.get("sessionID", session)
+    return session
 
 
 def parse(text):
