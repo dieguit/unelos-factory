@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Run a factory eval case end to end, unattended.
 
-Usage: evals/run.py <case-dir> [--unelos BIN] [--models FILE] [--keep]
+Usage: evals/run.py <case-dir> [--unelos BIN] [--models FILE] [--main-model MODEL] [--keep]
 
 A case dir holds:
   case.json   {"request": "...", "workflow": "u-x"} or {"request": "...", "steps": [...]},
               optional "gates": {"<node>": "approve"|"reject: <reason>"} (default approve),
               optional "answers": ["..."] for NEEDS_CONTEXT questions, in order,
+              optional "user": "..." what the simulated user privately wants; a fast model plays
+                them in `execution: main` conversations (and sees visual companion screens),
               optional "stubs": {"<node>": {"outcome": "...", "files": {"<output>": "<case file>"}}}
                 replaces that node's first visit: copies the files to its outputs, no worker,
               optional "project": "<path>" seed project relative to the case (default project/),
               optional "patch": "<case file>" applied after committing the seed
   project/    seed project, copied fresh and git-initialised per run
   accept.sh   run in the project after the workflow finishes; exit 0 = pass.
-              Env: ARTIFACTS (the run's artifact dir), OUTCOMES (file, one "<node> <outcome>" per line)
+              Env: ARTIFACTS (the run's artifact dir), OUTCOMES (file, one "<node> <outcome>" per line),
+              CONVERSATION (main-node transcript, markdown), COMPANION (visual companion session dirs, one per line)
 
 Each run gets its own temp dir: project copy, factory definitions in .unelos/,
 and an isolated Unelos home, so runs never see each other or real run state.
@@ -43,6 +46,24 @@ WORKER_HANDOFF = (
     "Send the required result block in your final text, not through a tool. "
     "Only the eval runner submits results and advances the workflow."
 )
+MAX_TURNS = 15
+MAIN_HANDOFF = (
+    "You are the main session, talking with the user (in this eval, a simulated user). Do not call Unelos tools. "
+    "To say something to the user and wait for their reply, end your turn with your message as plain text "
+    "(no question or interview tools; only your final text reaches the user). "
+    "When the task is done and every output is written, end your turn instead with "
+    '<unelos-worker-result>{"status": "FINISHED", "outcome": <one declared outcome, or null when none>, '
+    '"summary": "<one paragraph>"}</unelos-worker-result>.'
+)
+USER_ROLE = (
+    "You are role-playing a person who asked an AI assistant for something; it is now talking with you. "
+    "What you privately know and want:\n\n{brief}\n\n"
+    "Reply to each assistant message as this person: short, plain, in your own words, answering what was asked. "
+    "Answer only from what you know; when you have no view, say so or tell it to decide. Do not volunteer everything at once, "
+    "but when asked whether anything is wrong or missing, say what matters to you that has not come up. "
+    "If it offers to show something in a browser, accept; you will be told what the page shows. "
+    "Do not use tools. Reply with your message only.\n\nThe assistant says:\n\n"
+)
 
 
 def main():
@@ -51,6 +72,7 @@ def main():
     ap.add_argument("--unelos", default=str(REAL_HOME / "projects/unelos/unelos-app/target/debug/unelos"))
     ap.add_argument("--models", type=Path, default=REAL_HOME / ".config/unelos/models.json")
     ap.add_argument("--keep", action="store_true", help="keep the temp dir")
+    ap.add_argument("--main-model", help="opencode model for `execution: main` steps (the coordinator's seat)")
     args = ap.parse_args()
     case_dir = Path(args.case).resolve()
     case = json.loads((case_dir / "case.json").read_text())
@@ -101,6 +123,12 @@ def main():
     say(f"# {case_dir.name} ({run})\n\nRequest: {case['request']}\n")
 
     answers = list(case.get("answers", []))
+    opened = tmp / "companion-opened"
+    (tmp / "open.sh").write_text(f'#!/bin/sh\necho "$1" >> "{opened}"\n')
+    (tmp / "open.sh").chmod(0o755)
+    main_env = dict(os.environ, BRAINSTORM_OPEN_CMD=str(tmp / "open.sh"))
+    companions = set()
+    conversation = open(out / "conversation.md", "w")
     stubs = dict(case.get("stubs", {}))
     outcomes = open(out / "outcomes", "w")
     verdict = "error"
@@ -120,8 +148,49 @@ def main():
                 unelos("reject", "--run", run, "--reason", decision.split(":", 1)[1].strip(), node)
             say(f"- gate `{node}`: {decision}")
             continue
+        if exp["kind"] == "task" and pkg["packet"].get("execution") == "main":
+            packet = pkg["packet"]
+            mapped = models[packet["model"]]["opencode"]
+            model = args.main_model or mapped["model"] + (f"#{mapped['effort']}" if mapped.get("effort") else "")
+            fast = models["fast"]["opencode"]
+            user_model = fast["model"] + (f"#{fast['effort']}" if fast.get("effort") else "")
+            transcript = out / f"{step:02d}-{node.replace('/', '_')}.jsonl"
+            say(f"- `{node}` (main, {packet['agent']}, {model}; user {user_model}): starting → `{transcript.name}`")
+            if "user" not in case:
+                say("  Case has no \"user\" to play the conversation.")
+                break
+            (tmp / "user").mkdir(exist_ok=True)
+            conversation.write(f"# {node}\n\n")
+            try:
+                text, session = worker(main_prompt(packet), model, proj, transcript, env=main_env, last=True)
+                result, usession = parse(text), None
+                for turn in range(MAX_TURNS):
+                    if result:
+                        break
+                    conversation.write(f"**assistant:** {text.strip()}\n\n")
+                    screen = companion_screen(opened, companions)
+                    msg = text + (f"\n\n[The browser tab now shows {screen[0]}:]\n{screen[1]}" if screen else "")
+                    if screen:
+                        conversation.write(f"*(browser shows {screen[0]})*\n\n")
+                    reply, usession = worker((USER_ROLE.format(brief=case["user"]) if not usession else "") + msg,
+                                             user_model, tmp / "user", out / f"{step:02d}-user.jsonl", usession)
+                    conversation.write(f"**user:** {reply.strip()}\n\n")
+                    conversation.flush()
+                    text, session = worker(reply, model, proj, transcript, session, env=main_env, last=True)
+                    result = parse(text)
+            except RuntimeError as e:
+                say(f"- `{node}`: {e}")
+                break
+            if not result or result.get("status") != "FINISHED":
+                say(f"- `{node}`: no FINISHED result after {MAX_TURNS} user turns: {result}")
+                break
+            say(f"- `{node}` (main, {turn} user turns) → **{result.get('outcome')}**: {result.get('summary')}")
+            outcomes.write(f"{node} {result.get('outcome')}\n")
+            o = result.get("outcome")
+            unelos("complete", "--run", run, *(["--outcome", o] if o else []), node)
+            continue
         if exp["kind"] != "task" or pkg["packet"].get("execution") != "subagent":
-            say(f"Unsupported step {exp} (only subagent tasks and gates).")
+            say(f"Unsupported step {exp} (only main and subagent tasks and gates).")
             break
         packet = pkg["packet"]
         if node in stubs:
@@ -179,13 +248,22 @@ def main():
     if runs.exists():
         shutil.copytree(runs, out / "artifacts", ignore=shutil.ignore_patterns("state.json"))
     (out / "diff.patch").write_text(git(proj, "diff"))
+    conversation.close()
+    companion_screen(opened, companions)
+    (out / "companion").write_text("".join(f"{d}\n" for d in sorted(companions)))
     if verdict is None:
         outcomes.close()
-        env = dict(os.environ, ARTIFACTS=str(out / "artifacts"), OUTCOMES=str(out / "outcomes"))
+        env = dict(os.environ, ARTIFACTS=str(out / "artifacts"), OUTCOMES=str(out / "outcomes"),
+                   CONVERSATION=str(out / "conversation.md"), COMPANION=str(out / "companion"))
         p = subprocess.run(["bash", str(case_dir / "accept.sh")], cwd=proj, capture_output=True, text=True, env=env)
         (out / "accept.log").write_text(p.stdout + p.stderr)
         verdict = "pass" if p.returncode == 0 else "fail"
         say(f"\naccept.sh exit {p.returncode}:\n```\n{(p.stdout + p.stderr).strip()[-2000:]}\n```")
+    for d in companions:  # never leave a companion server running, whatever the verdict
+        script = proj / ".unelos/skills/u-visual-companion/scripts/stop-server.sh"
+        if script.exists() and Path(d).exists() and not (Path(d) / "state/server-stopped").exists():
+            subprocess.run(["bash", str(script), d], capture_output=True)
+            say(f"- visual companion {d} was left running; stopped it")
     say(f"\nVerdict: **{verdict}**  (results: {out})")
     if not args.keep:
         shutil.rmtree(tmp)
@@ -217,7 +295,36 @@ def enable_mcps(proj, ids):
         config.write_text(json.dumps({"$schema": "https://opencode.ai/config.json", "mcp": servers}))
 
 
-def worker(prompt, model, cwd, transcript, session=None, *, timeout=WORKER_TIMEOUT):
+def main_prompt(packet):
+    """What a harness gives the main session for an `execution: main` task, as one prompt."""
+    parts = [MAIN_HANDOFF, f"# Request\n\n{packet['request']}", f"# Your role\n\n{packet['agentInstructions']}",
+             f"# Task\n\n{packet['taskInstructions']}"]
+    parts += [f"# Skill {s['id']} (directory: {s['directory']})\n\n{s['content']}" for s in packet["skills"]]
+    parts.append("# Inputs, feedback, outputs, outcomes\n\n" + json.dumps(
+        {k: packet.get(k) for k in ("inputs", "feedback", "outputs", "outcomes")}, indent=2))
+    parts.append(packet["completionInstructions"])
+    return "\n\n".join(parts)
+
+
+def companion_screen(opened, companions):
+    """Newest screen of the visual companion the worker opened (via BRAINSTORM_OPEN_CMD), if any."""
+    if not opened.exists():
+        return None
+    ports = {m.group(1) for m in re.finditer(r"localhost:(\d+)/", opened.read_text())}
+    for info in Path("/tmp").glob("brainstorm-*/state/server-info"):
+        try:
+            if str(json.loads(info.read_text()).get("port")) in ports:
+                companions.add(str(info.parent.parent))
+        except (OSError, ValueError):
+            pass
+    screens = [f for d in companions for f in Path(d, "content").glob("*.html")]
+    if not screens:
+        return None
+    newest = max(screens, key=lambda f: f.stat().st_mtime)
+    return newest.name, newest.read_text()
+
+
+def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT):
     cmd = ["opencode", "run", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
     if session:
         cmd += ["-s", session]
@@ -226,7 +333,7 @@ def worker(prompt, model, cwd, transcript, session=None, *, timeout=WORKER_TIMEO
     with transcript.open("a+", encoding="utf-8", errors="replace") as out, stderr.open("a") as err:
         offset = out.tell()
         try:
-            p = subprocess.run([*cmd, prompt], cwd=cwd, stdout=out, stderr=err, timeout=timeout)
+            p = subprocess.run([*cmd, prompt], cwd=cwd, stdout=out, stderr=err, timeout=timeout, env=env)
         except subprocess.TimeoutExpired as e:
             raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
         if p.returncode:
@@ -242,7 +349,7 @@ def worker(prompt, model, cwd, transcript, session=None, *, timeout=WORKER_TIMEO
         sid = ev.get("sessionID", sid)
         if ev.get("type") == "text":
             texts.append(ev["part"].get("text", ""))
-    return "\n".join(texts), sid
+    return "\n".join(texts[-1:] if last else texts), sid
 
 
 def parse(text):

@@ -32,10 +32,8 @@ Turn an incoming request into something actionable.
   - T check-duplicates: open issues/PRs, recent history.
   - ↳ triage-bug-report: adds quick repro attempt.
   - ↳ triage-epic: splits into slices.
-- **W clarify**: turn a vague idea into a shared understanding through questions. `todo` · sp brainstorming, omos interview
-  - optional visual companion: show mockups/prototypes when a question is better seen than read (sp visual-companion).
-  - T restate: goal, scope, non-goals in own words (ps-in-your-own-words).
-  - T ask: one question at a time, with suggested answers.
+- **W clarify**: turn a vague idea into an agreed spec.md through a conversation (main session): look first, play back, one question at a time, ask what would make it a failure; spec marks the user's decisions vs proposals; `agree` gate. `drafted` (workflow u-clarify, task u-clarify, skills u-clarifying/u-visual-companion) · sp brainstorming
+  - optional visual companion: browser mockups when the look is the user's to decide (superpowers companion server, vendored in u-visual-companion).
 
 ### 2. Understand
 
