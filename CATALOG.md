@@ -52,10 +52,11 @@ Learn what is there. Read-only.
 
 Find the cause of a symptom. No fix.
 
-- **S reproduce**: reproduce on the real surface; record exact steps. `todo` · ps-reproduce
+- **W diagnose**: reproduce → root-cause, writes diagnosis.md (cause, same fault elsewhere, one fix decision, regression test, how to prove it); fixes nothing; chains into implement. `drafted` (workflow u-diagnose) · ps-bug-fix
+- **S reproduce**: reproduce on the real surface; record exact steps. `drafted` (task u-reproduce, used by diagnose) · ps-reproduce
   - ↳ reproduce-ui: browser/app driving.
   - ↳ reproduce-test: failing test as repro (ps-tdd).
-- **S root-cause**: trace to first failure with runtime evidence. `todo` · ps-diagnose, sp systematic-debugging
+- **S root-cause**: trace to first failure with runtime evidence. `drafted` (task u-root-cause, used by diagnose) · ps-diagnose, sp systematic-debugging
 - **W forensics**: diagnose from a live signal or captured artifact. `todo` · ps-forensics
   - ↳ runtime-forensics: instrument and capture.
   - ↳ trace-forensics: reduce a profile/trace.

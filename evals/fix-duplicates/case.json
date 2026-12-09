@@ -1,0 +1,21 @@
+{
+  "request": "Bug report: after `todo done 1`, `todo list` shows that item twice, once checked and once unchecked. Find the cause and fix it.",
+  "steps": [
+    {
+      "workflow": "u-diagnose",
+      "on": {
+        "diagnosed": "next",
+        "not-a-bug": "stop",
+        "cannot-reproduce": "stop"
+      }
+    },
+    {
+      "workflow": "u-implement",
+      "on": {
+        "done": "next",
+        "blocked": "stop",
+        "needs-design": "stop"
+      }
+    }
+  ]
+}

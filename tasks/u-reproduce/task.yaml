@@ -1,0 +1,12 @@
+description: "Reproduce the reported problem on the surface where it was seen, with exact steps anyone can rerun."
+skills:
+- u-prove-it
+outcomes: [reproduced, not-reproduced]
+instructions: |
+  Read the request (the bug report) and the project's docs for how to run it. Reproduce the problem on the surface the user saw it (CLI, browser, API, test), from a clean state, driving it as far as you can before concluding it cannot be reached. Do not edit project files; scratch files and data go in a temporary directory outside the project and are deleted after.
+
+  Write repro.md: exact steps or commands from a clean state, the observed result verbatim, the expected result, and the environment. Add the smallest automated check that shows the failure when one is cheap (as code in repro.md, not in the project). Note other symptoms you saw that may share the cause.
+
+  Choose `reproduced` when you observed the failure, `not-reproduced` otherwise: say what you tried and what detail would help.
+
+  On re-entry, feedback comes first (more details from the reporter); update repro.md in place.

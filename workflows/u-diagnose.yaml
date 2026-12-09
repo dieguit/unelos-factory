@@ -1,0 +1,25 @@
+name: u-diagnose
+description: "Find why something is broken: reproduce it on the real surface, then trace it to its root cause with evidence. Fixes nothing; its diagnosis.md feeds u-implement. Ends diagnosed, not-a-bug or cannot-reproduce."
+start: reproduce
+nodes:
+  reproduce:
+    task: u-reproduce
+    agent: u-architect
+    execution: subagent
+    outputs: [repro.md]
+    next: {reproduced: root-cause, not-reproduced: repro-gate}
+  repro-gate:
+    type: human-gate
+    description: The problem did not reproduce (see repro.md). Reject with more details to try again; approve to stop here.
+    inputs: [repro.md]
+    next: {approved: cannot-reproduce, rejected: reproduce}
+  root-cause:
+    task: u-root-cause
+    agent: u-architect
+    execution: subagent
+    inputs: [repro.md]
+    outputs: [diagnosis.md]
+    next: {diagnosed: diagnosed, not-a-bug: not-a-bug}
+  diagnosed: {type: end}
+  not-a-bug: {type: end}
+  cannot-reproduce: {type: end}
