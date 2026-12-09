@@ -21,7 +21,9 @@ A plan is the set of decisions the builder cannot make alone, in an order that p
 5. **Order them.** Each task depends only on earlier ones. Prove-first order inside a task: the failing test before the fix. Across tasks: the removal before the reshape, the baseline before the change. Replacing an API: add the new one, migrate callers, delete the old one, as separate tasks.
 6. **Self-review.** Walk the request (and spec) line by line: every requirement maps to a task, nothing extra is planned, every name a task uses is defined by it, an earlier task or existing code, every affected flow has a decision.
 
-Decide what users will see (output formats, labels, numbering, data shape, error behavior) in the plan, with the request's values or a stated default. Leaving it to the builder is a guess, not a choice.
+Decide what users will see (output formats, labels, numbering, data shape, error behavior) in the plan, with the request's values or a stated default, the same for old and new data. Leaving it to the builder is a guess, not a choice.
+
+A rule two flows must agree on (an order, a default, a mapping, a format) is provided once, under one name, by one task, and every flow that needs it uses that name. Two copies of a rule drift apart.
 
 ## plan.md (full form)
 

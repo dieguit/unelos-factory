@@ -26,7 +26,7 @@ for t in tasks:
     files = re.search(r'\*\*Files:\*\*(.*)', t).group(1)
     code = [f for f in re.findall(r'`([^`]+\.py)`', files) if not f.startswith('tests/')]
     assert code, f"tests-only task leaves checks red: Task{t.splitlines()[0]}"
-    if 'todo/store.py' in files and re.search(r'(load|save)\(path', t):
+    if 'todo/store.py' in files and re.search(r'(load|save)\(path', t) and not re.search(r'\b(keep|retain|preserv)\w*\b[^.]*`?(load|save)\b', t, re.I):
         assert 'todo/cli.py' in files, f"store API changes without its caller: Task{t.splitlines()[0]}"
 PY
 echo "Each task leaves the project green."

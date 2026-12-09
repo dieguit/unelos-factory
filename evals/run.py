@@ -244,7 +244,8 @@ def main():
             break
         say(f"- `{node}` ({packet['agent']}, {model}) → **{result.get('outcome')}**: {result.get('summary')}")
         outcomes.write(f"{node} {result.get('outcome')}\n")
-        ctl = {"expected": exp, "resultText": text}
+        # Workers sometimes repeat the block mid-text; the engine wants exactly one frame: send the final one.
+        ctl = {"expected": exp, "resultText": f"<unelos-worker-result>{json.dumps(result)}</unelos-worker-result>"}
         unelos("execution", "complete", "--run", run, stdin=json.dumps(ctl))
     else:
         say(f"Stopped after {MAX_STEPS} steps.")
@@ -330,8 +331,8 @@ def companion_screen(opened, companions):
     return newest.name, newest.read_text()
 
 
-def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT, resumed=False):
-    """One opencode turn. A turn that hangs (the model call stalls) is resumed once in the same session."""
+def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False, timeout=WORKER_TIMEOUT, resumed=0):
+    """One opencode turn. A turn that hangs (the model call stalls) is resumed up to twice in the same session."""
     cmd = ["opencode", "run", "--standalone", "--agent", "general", "-m", model, "--format", "json", "--auto", "--archived"]
     if session:
         cmd += ["-s", session]
@@ -344,12 +345,12 @@ def worker(prompt, model, cwd, transcript, session=None, *, env=None, last=False
         except subprocess.TimeoutExpired as e:
             out.seek(offset)
             sid = session_of(out.readlines(), session)
-            if resumed or not sid:
+            if resumed >= 2 or not sid:
                 raise RuntimeError(f"worker timed out after {timeout}s; {evidence}") from e
             err.write(f"\n[eval runner] timed out after {timeout}s; resuming session {sid}\n")
             p = None
         if p is None:
-            return worker(RESUME, model, cwd, transcript, sid, env=env, last=last, timeout=timeout, resumed=True)
+            return worker(RESUME, model, cwd, transcript, sid, env=env, last=last, timeout=timeout, resumed=resumed + 1)
         if p.returncode:
             raise RuntimeError(f"worker exited {p.returncode}; {evidence}")
         out.seek(offset)
