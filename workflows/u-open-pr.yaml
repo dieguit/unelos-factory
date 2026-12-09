@@ -1,0 +1,31 @@
+name: u-open-pr
+description: "Turn finished work into a pull request: draft branch, files, title and body from the run's evidence; you approve; then commit, push and open it with gh. Never merges. Ends opened or not-opened."
+inputs: [change.md, verification.md, diagnosis.md, spec.md]
+start: write
+nodes:
+  write:
+    task: u-write-pr
+    agent: u-architect
+    execution: subagent
+    inputs: [change.md, verification.md, diagnosis.md, spec.md]
+    outputs: [pr-draft.md]
+    next: send-gate
+  send-gate:
+    type: human-gate
+    description: Approve to commit, push and open the PR in pr-draft.md; reject with changes to the draft.
+    inputs: [pr-draft.md]
+    next: {approved: open, rejected: write}
+  open:
+    task: u-open-pr
+    agent: u-builder
+    execution: subagent
+    inputs: [pr-draft.md]
+    outputs: [pr.md]
+    next: {opened: opened, blocked: open-gate}
+  open-gate:
+    type: human-gate
+    description: The PR could not be opened (see pr.md). Fix the cause, then reject to try again; approve to stop without a PR.
+    inputs: [pr.md]
+    next: {approved: not-opened, rejected: open}
+  opened: {type: end}
+  not-opened: {type: end}

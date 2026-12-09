@@ -1,0 +1,5 @@
+{
+  "request": "When I run `todo add milk` twice, what exactly ends up in todo.json, and why?",
+  "workflow": "u-explain",
+  "project": "../fix-duplicates/project"
+}

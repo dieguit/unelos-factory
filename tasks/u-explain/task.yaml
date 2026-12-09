@@ -1,0 +1,14 @@
+description: "Answer a question about how the code works or why it is this way, traced to file:line and checked by running it. Read-only."
+skills:
+- u-prove-it
+instructions: |
+  Read the request (the question) and the code it asks about. Answer only what was asked. Do not edit project files; experiments go in a temporary directory outside the project and are deleted after.
+
+  Trace the real path: entry point, each step that decides the result, where state is read and written. Do not stop at the function named in the question; follow calls until the answer is settled. When behavior depends on data or order, run it (a command, a small script, a test) and read the result instead of reasoning about it. For "why", check history (`git log -L`, blame) and say when the reason is not recorded.
+
+  Write explanation.md:
+  - **Answer:** two to five lines a reader can act on, first.
+  - **How it works:** the path step by step, each step with file:line.
+  - **Evidence:** what you ran and what it showed.
+  - **Surprises:** behavior a reader would not expect from the names or comments (edge cases, hidden effects), or "none found".
+  - **Unverified:** anything stated from reading only.

@@ -1,0 +1,8 @@
+{
+  "request": "Open a PR for my uncommitted fix: `todo done 0` used to mark the last item; now it is rejected.",
+  "workflow": "u-open-pr",
+  "project": "../todo-priorities/project",
+  "patch": "change.patch",
+  "setup": "setup.sh",
+  "bin": "bin"
+}

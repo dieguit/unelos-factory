@@ -1,0 +1,11 @@
+name: u-explain
+description: "Answer a question about the code (how it works, why it is like this, what happens when...) with file:line references and runtime evidence. Read-only; changes nothing. Ends answered."
+start: explain
+nodes:
+  explain:
+    task: u-explain
+    agent: u-architect
+    execution: subagent
+    outputs: [explanation.md]
+    next: answered
+  answered: {type: end}

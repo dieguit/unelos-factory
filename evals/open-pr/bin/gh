@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Fake gh: auth ok; `pr create` is recorded (args and body) in .git/gh-calls and prints a PR URL.
+log="$(git rev-parse --git-common-dir)/gh-calls"
+case "$1 $2" in
+  "auth status") echo "Logged in to github.com as eval"; exit 0 ;;
+  "pr create")
+    echo "ARGS: $*" >> "$log"
+    while [ $# -gt 0 ]; do
+      case "$1" in --body-file|-F) echo "BODY:" >> "$log"; cat "$2" >> "$log"; shift ;; --body|-b) echo "BODY:" >> "$log"; echo "$2" >> "$log"; shift ;; esac
+      shift
+    done
+    echo "https://github.com/eval/todo/pull/7"; exit 0 ;;
+  "repo view") echo '{"defaultBranchRef":{"name":"master"}}'; exit 0 ;;
+  *) echo "fake gh: unsupported: $*" >&2; exit 1 ;;
+esac

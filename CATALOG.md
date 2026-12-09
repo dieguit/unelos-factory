@@ -39,9 +39,7 @@ Turn an incoming request into something actionable.
 
 Learn what is there. Read-only.
 
-- **W explain**: how some code works. `todo` · ps-investigate, ps-how
-  - T trace: flow, ownership, file:line.
-  - T synthesize: answer with references.
+- **W explain**: how some code works or why; one task traces file:line, runs it for evidence, lists surprises. `drafted` (workflow u-explain) · ps-investigate, ps-how
 - **W history**: why it is like this. `todo` · ps-history, ps-why
 - **W map-codebase**: structure, conventions, checks, entry points. `todo` · omos codemap, ps-orient
 - **S orient**: project facts every run starts from (stack, checks, conventions). `todo` · ps-orient
@@ -135,7 +133,7 @@ Independent judgment of a change.
 
 Get the change out. External effects own their gates.
 
-- **W open-pr**: commits, title, body, push. `todo` · ps-ship-pr, ps-write-pr
+- **W open-pr**: write-pr (branch, files, title, body from evidence) → send-gate → open (branch, listed files only, push, gh pr create) → opened | open-gate. Never merges or force-pushes. `drafted` (workflow u-open-pr) · ps-ship-pr, ps-write-pr
 - **W babysit-pr**: CI, conflicts, review threads until merge-ready. `todo` · ps babysit, ps-fix-ci
 - **W release**: version, changelog, tag, publish. `todo` · new
 - **S finish-branch**: verify, then merge / PR / keep / discard. `todo` · sp finishing-a-development-branch

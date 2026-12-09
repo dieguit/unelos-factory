@@ -13,6 +13,8 @@ A case dir holds:
                 replaces that node's first visit: copies the files to its outputs, no worker,
               optional "project": "<path>" seed project relative to the case (default project/),
               optional "patch": "<case file>" applied after committing the seed,
+              optional "setup": "<case file>" bash script run in the project after the patch (env CASE, TMP),
+              optional "bin": "<case dir>" prepended to workers' PATH (fake CLIs such as gh),
               optional "follow": true starts the finished run's handoff as the next run, as the harness does
   project/    seed project, copied fresh and git-initialised per run
   accept.sh   run in the project after the workflow finishes; exit 0 = pass.
@@ -93,6 +95,12 @@ def main():
     git(proj, "commit", "-qm", "seed")
     if "patch" in case:
         git(proj, "apply", str(case_dir / case["patch"]))
+    if "setup" in case:
+        subprocess.run(["bash", str(case_dir / case["setup"])], cwd=proj, check=True,
+                       env=dict(os.environ, CASE=str(case_dir), TMP=str(tmp)))
+    worker_env = dict(os.environ)
+    if "bin" in case:
+        worker_env["PATH"] = f"{case_dir / case['bin']}{os.pathsep}{worker_env['PATH']}"
 
     out = FACTORY / "evals/results" / f"{case_dir.name}-{time.strftime('%Y%m%d-%H%M%S')}"
     out.mkdir(parents=True)
@@ -138,7 +146,7 @@ def main():
     opened = tmp / "companion-opened"
     (tmp / "open.sh").write_text(f'#!/bin/sh\necho "$1" >> "{opened}"\n')
     (tmp / "open.sh").chmod(0o755)
-    main_env = dict(os.environ, BRAINSTORM_OPEN_CMD=str(tmp / "open.sh"))
+    main_env = dict(worker_env, BRAINSTORM_OPEN_CMD=str(tmp / "open.sh"))
     companions = set()
     conversation = open(out / "conversation.md", "w")
     stubs = dict(case.get("stubs", {}))
@@ -230,7 +238,7 @@ def main():
         say(f"- `{node}` ({packet['agent']}, {model}): starting → `{transcript.name}`")
         try:
             enable_mcps(proj, packet.get("mcps", []))
-            text, session = worker(f"{WORKER_HANDOFF}\n\n{pkg['workerPrompt']}", model, proj, transcript)
+            text, session = worker(f"{WORKER_HANDOFF}\n\n{pkg['workerPrompt']}", model, proj, transcript, env=worker_env)
             result = parse(text)
             corrected = False
             while not result or result.get("status") == "NEEDS_CONTEXT":
@@ -249,7 +257,7 @@ def main():
                         say("  No scripted answer: eval fails (a worker should not need one here).")
                         break
                     reply = answers.pop(0)
-                text, session = worker(reply, model, proj, transcript, session)
+                text, session = worker(reply, model, proj, transcript, session, env=worker_env)
                 result = parse(text)
         except RuntimeError as e:
             say(f"- `{node}`: {e}")
