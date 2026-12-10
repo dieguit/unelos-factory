@@ -9,7 +9,7 @@ instructions: |
   - User-visible (UI, CLI, API, output): exercise it on the real surface (run the app, the command, the request) the way the project's docs say to.
   - Internal: one direct check of the changed behavior (call it, run the focused test, read the produced value).
 
-  Exercise every requirement of the request on that surface; "the checks cover it" does not count.
+  Exercise every requirement of the request, and every acceptance criterion change.md lists, on that surface; "the checks cover it" does not count.
 
   Then check what the change could break (u-blast-radius): first the existing flows that read, show or rely on the changed state (run them after the change, using what the changed output shows), then guards it might have weakened (after excluding files from a tool, show a real problem in an included file is still caught). Invalid-input checks come last. Undo any temporary edit you make for this and confirm the tree is back as it was.
 

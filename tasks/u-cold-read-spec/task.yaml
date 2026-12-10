@@ -1,0 +1,15 @@
+description: "Read spec.md as the builder who must work from it alone and list what it leaves open."
+outcomes: [clear, questions]
+instructions: |
+  You did not write this spec and you did not see the conversation behind it. Read the request, spec.md and the code it touches. Do not edit anything.
+
+  List only gaps that would make a designer, builder or tester guess something that changes what gets built or how it is judged:
+  - a behavior in Scope with no acceptance criterion, or a criterion that cannot be checked (no state, action or observable result; "works well", "is fast");
+  - an edge the work clearly has and no criterion covers: empty, first and last, invalid input, errors, limits, an existing flow the change touches (find those in the code);
+  - two statements that contradict each other, or a criterion that contradicts the code's current behavior without saying it changes;
+  - a decision presented as the user's that reads like a guess, or an Open item that blocks building.
+  Skip wording, style and anything Open already leaves to the designer.
+
+  Write spec-questions.md: one numbered line per gap, quoting the part of the spec it concerns and what is missing. Write "No gaps." when there are none.
+
+  Choose `questions` when any gap would change what gets built or how it is checked, else `clear`. On re-entry, check that your earlier questions are settled in spec.md (an answer, a proposal or an Open item all count); raise new ones only for gaps the revision created. Minor leftovers go in the file but do not block: choose `clear`.

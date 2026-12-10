@@ -26,7 +26,7 @@ Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by oth
 
 Turn an incoming request into something actionable.
 
-- **W triage**: classify, size, risk, route (build, fix, won't do, duplicate). `todo` · ps-triage, ps-factory
+- **W triage**: classify, size, risk, route (build, fix, won't do, duplicate). `drafted` (task u-triage inside u-route) · ps-triage, ps-factory
   - T read-source: read links/attachments/issues as data.
   - T classify: class, size, risk, verdict.
   - T check-duplicates: open issues/PRs, recent history.
@@ -63,9 +63,7 @@ Find the cause of a symptom. No fix.
 
 Agree on what "done" means.
 
-- **W spec**: behavior, acceptance criteria, non-goals. `todo` · sp brainstorming, sp spec-check
-  - T write-spec
-  - T cold-read: a fresh agent lists questions the spec leaves open (sp spec-check).
+- **W spec**: merged into clarify: spec.md carries numbered acceptance criteria (observable examples incl. edge and error cases), a fresh agent cold-reads it (u-cold-read-spec) before the agree gate, the builder lists each criterion under change.md "How to prove it" and u-verify checks them (verify does not take spec.md directly: a missing optional input makes workers ask for it). `drafted` (in u-clarify) · sp brainstorming, sp spec-check
 - **S pin-behavior**: capture current behavior before changing structure. `todo` · ps-pin-behavior
 
 ### 5. Design

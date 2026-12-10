@@ -1,5 +1,5 @@
 name: u-clarify
-description: "Turn a vague or incomplete request into an agreed spec.md through a conversation (one question at a time, optional browser mockups), approved at a gate. Designs and builds nothing; spec.md feeds u-design, u-plan or u-implement. Ends agreed."
+description: "Turn a vague or incomplete request into an agreed spec.md through a conversation (one question at a time, optional browser mockups) with checkable acceptance criteria; a fresh reader checks it before the approval gate. Designs and builds nothing; spec.md feeds u-design, u-plan or u-implement. Ends agreed."
 start: clarify
 nodes:
   clarify:
@@ -7,7 +7,14 @@ nodes:
     agent: u-architect
     execution: main
     outputs: [spec.md]
-    next: agree
+    next: cold-read
+  cold-read:
+    task: u-cold-read-spec
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md]
+    outputs: [spec-questions.md]
+    next: {clear: agree, questions: clarify}
   agree:
     type: human-gate
     description: Is spec.md what you want? Approve to finish with it agreed; reject with corrections to continue the conversation.

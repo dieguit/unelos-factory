@@ -7,7 +7,7 @@ Start with `u-route` and describe what you need. It triages the request, propose
 | Workflow | Does | Ends |
 |---|---|---|
 | `u-route` | Triage any request and hand off to the right chain | handoff, no-change |
-| `u-clarify` | Turn a vague request into an agreed `spec.md` through conversation (optional browser mockups) | agreed |
+| `u-clarify` | Turn a vague request into an agreed `spec.md` with acceptance criteria through conversation (optional browser mockups); a fresh reader checks it before you approve | agreed |
 | `u-explain` | Answer a question about the code with references and evidence; read-only | answered |
 | `u-diagnose` | Reproduce a bug and find its root cause (`diagnosis.md`); fixes nothing | diagnosed, not-a-bug, cannot-reproduce |
 | `u-design` | Settle the approach in `design.md` | designed |

@@ -3,7 +3,7 @@ skills:
 - u-clarifying
 - u-visual-companion
 instructions: |
-  This is a conversation with the user in their session. Follow the u-clarifying skill. Read the request and the project first; on re-entry, the user's correction comes first.
+  This is a conversation with the user in their session. Follow the u-clarifying skill. Read the request and the project first. On re-entry, the user's correction comes first; spec-questions.md, when present, lists what a cold reader found open in spec.md: answer from the project or settle it as your proposal where you can, ask the user only what changes what gets built, then update spec.md.
 
   Talk until what gets built, and why, is settled, or until the user says to go ahead. Do not edit project files, write code or pick an implementation unless the user decided it.
 
@@ -13,6 +13,7 @@ instructions: |
   - **Non-goals:** what is out, and what would make it a failure even if it works.
   - **Decisions:** each one marked as the user's or yours (with the reason).
   Anything the user did not say, in any section, is marked as your proposal; never present your call as theirs.
+  - **Acceptance criteria:** numbered, each one observable example a tester could run without asking you: given this state, doing that shows or stores this. Cover the main flow and each edge the work has (empty, first and last, invalid input, errors, limits, what must keep working). Mark the ones you proposed.
   - **Open:** what is left to the designer or builder.
   - **Size:** trivial, small or project.
 

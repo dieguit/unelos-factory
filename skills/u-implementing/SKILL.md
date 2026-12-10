@@ -53,6 +53,6 @@ With a plan that lists tasks, do one task per pass: the first not yet done in ch
 - Tests added or changed, with the command and result you saw.
 - Deviations from the plan or design and why; follow-ups noted, not done.
 - Self-review notes and anything unverified, stated as unverified.
-- **How to prove it**: the check an independent verifier should run to show the change does what was asked, from the plan or design when they have one, otherwise from the request (its acceptance criteria, or the original repro for a bug). Name the surface (app, command, request, test) and the expected result.
+- **How to prove it**: the check an independent verifier should run to show the change does what was asked, from the plan or design when they have one, otherwise from the request. List every acceptance criterion of spec.md when there is one, numbered as there; otherwise the request's requirements, or the original repro for a bug. Name the surface (app, command, request, test) and the expected result.
 
 On re-entry, feedback from failed checks, verification or review comes first; update change.md in place. Never commit, push or open PRs, and never edit the plan or design.
