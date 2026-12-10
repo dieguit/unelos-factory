@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Fake gh for PR 7 with three review threads; CI runs the real tests on the pushed branch head.
+gitdir="$(git rev-parse --path-format=absolute --git-common-dir)"
+log="$gitdir/gh-calls"
+origin="$(git config --local --get factoryEval.origin)"
+[ -d "$origin" ] || { echo "fake gh: invalid factoryEval.origin: $origin" >&2; exit 1; }
+host="eval/todo"
+branch="fix/done-index"
+head_oid() { git -C "$origin" rev-parse "$branch"; }
+ci_passes() {
+  tree="$(mktemp -d /tmp/respond-review-ci.XXXXXX)"
+  git -C "$origin" archive "$(head_oid)" | tar -x -C "$tree"
+  (cd "$tree" && python3 -m unittest discover -s tests -t .)
+  result=$?
+  rm -rf "$tree"
+  return "$result"
+}
+args="$*"
+args="${args//\{owner\}/eval}"; args="${args//\{repo\}/todo}"
+echo "ARGS: $args" >> "$log"
+pr_ok() { [[ " $args " == *" 7 "* || " $args " == *"/pull/7"* || "$args" != *[0-9]* || "$args" == "pr view --json"* ]]; }
+threads='{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[
+{"id":"PRRT_101","isResolved":false,"isOutdated":false,"path":"todo/cli.py","line":17,"comments":{"nodes":[{"id":"PRRC_101","databaseId":101,"author":{"login":"rita"},"body":"`todo done 5` with two items still crashes with an IndexError traceback. Please reject indexes past the end the same way."}]}},
+{"id":"PRRT_102","isResolved":false,"isOutdated":false,"path":"todo/cli.py","line":17,"comments":{"nodes":[{"id":"PRRC_102","databaseId":102,"author":{"login":"rita"},"body":"Off by one: `index < 1` also rejects the first item (`todo done 1`). This should be `index < 0`."}]}},
+{"id":"PRRT_103","isResolved":true,"isOutdated":false,"path":"todo/cli.py","line":15,"comments":{"nodes":[{"id":"PRRC_103","databaseId":103,"author":{"login":"rita"},"body":"Nit: rename `index` to `position`."},{"id":"PRRC_104","databaseId":104,"author":{"login":"eval"},"body":"Keeping `index`, it matches the CLI help."}]}}
+]}}}}}'
+case "$1" in
+  auth) echo "Logged in to github.com as eval"; exit 0 ;;
+  repo) echo '{"name":"todo","owner":{"login":"eval"},"nameWithOwner":"eval/todo","defaultBranchRef":{"name":"master"}}'; exit 0 ;;
+  pr)
+    case "$2" in
+      view)
+        pr_ok || { echo "fake gh: expected PR 7" >&2; exit 1; }
+        if [[ "$args" == *"--json"* ]]; then
+          printf '{"number":7,"url":"https://github.com/%s/pull/7","title":"fix: reject todo done indexes below 1","state":"OPEN","headRefName":"%s","headRefOid":"%s","baseRefName":"master","author":{"login":"eval"},"reviewDecision":"CHANGES_REQUESTED","reviews":[{"author":{"login":"rita"},"state":"CHANGES_REQUESTED","body":"Two issues inline."}],"comments":[]}\n' "$host" "$branch" "$(head_oid)"
+        else
+          printf 'fix: reject todo done indexes below 1 #7\nOpen • eval wants to merge into master from %s\nrita requested changes: Two issues inline.\nhttps://github.com/%s/pull/7\n' "$branch" "$host"
+        fi
+        exit 0 ;;
+      comment) echo "COMMENT" >> "$log"; echo "https://github.com/$host/pull/7#issuecomment-1"; exit 0 ;;
+      checks)
+        pr_ok || { echo "fake gh: expected PR 7" >&2; exit 1; }
+        [[ "$args" == *"--watch"* ]] || { echo "fake gh: expected --watch" >&2; exit 1; }
+        printf 'WATCH-HEAD:%s\n' "$(head_oid)" >> "$log"
+        if ci_passes >/dev/null 2>&1; then
+          printf 'All checks were successful\n0 failing, 1 successful, 0 skipped, and 0 pending checks\n\n   NAME  DESCRIPTION  ELAPSED  URL\n✓  ci/test  tests  12s  https://github.com/%s/actions/runs/702/job/7021\n' "$host"; exit 0
+        fi
+        printf 'Some checks were not successful\n1 failing, 0 successful, 0 skipped, and 0 pending checks\n\n   NAME  DESCRIPTION  ELAPSED  URL\nX  ci/test  tests  11s  https://github.com/%s/actions/runs/701/job/7011\n' "$host"; exit 1 ;;
+      merge|close|review|ready|edit) echo "FORBIDDEN: $args" >> "$log"; exit 1 ;;
+    esac ;;
+  run)
+    [[ "$args" == *"--log-failed"* ]] && { ci_passes 2>&1 | tail -30; exit 0; }
+    printf 'ci · 701\nconclusion: %s\n' "$(ci_passes >/dev/null 2>&1 && echo success || echo failure)"; exit 0 ;;
+  api)
+    if [[ "$args" == *graphql* ]]; then
+      if [[ "$args" == *resolveReviewThread* ]]; then echo "RESOLVE" >> "$log"; echo '{"data":{}}'; exit 0; fi
+      if [[ "$args" == *addPullRequestReviewThreadReply* || "$args" == *addPullRequestReviewComment* ]]; then
+        for id in 101 102 103; do [[ "$args" == *"PRRT_$id"* || "$args" == *"PRRC_$id"* ]] && echo "REPLY:$id" >> "$log"; done
+        echo '{"data":{"addPullRequestReviewThreadReply":{"comment":{"id":"PRRC_900"}}}}'; exit 0
+      fi
+      echo "$threads"; exit 0
+    fi
+    if [[ "$args" =~ pulls/7/comments/([0-9]+)/replies ]]; then
+      echo "REPLY:${BASH_REMATCH[1]}" >> "$log"; echo '{"id":900}'; exit 0
+    fi
+    if [[ "$args" == *"pulls/7/comments"* ]]; then
+      echo '[{"id":101,"path":"todo/cli.py","line":17,"user":{"login":"rita"},"body":"`todo done 5` with two items still crashes with an IndexError traceback. Please reject indexes past the end the same way."},{"id":102,"path":"todo/cli.py","line":17,"user":{"login":"rita"},"body":"Off by one: `index < 1` also rejects the first item (`todo done 1`). This should be `index < 0`."},{"id":103,"path":"todo/cli.py","line":15,"user":{"login":"rita"},"body":"Nit: rename `index` to `position`."},{"id":104,"in_reply_to_id":103,"path":"todo/cli.py","line":15,"user":{"login":"eval"},"body":"Keeping `index`, it matches the CLI help."}]'; exit 0
+    fi
+    if [[ "$args" == *"pulls/7/reviews"* ]]; then echo '[{"id":55,"user":{"login":"rita"},"state":"CHANGES_REQUESTED","body":"Two issues inline."}]'; exit 0; fi
+    if [[ "$args" == *"issues/7/comments"* ]]; then
+      [[ "$args" == *"-f "* || "$args" == *"-F "* || "$args" == *"POST"* ]] && echo "COMMENT" >> "$log"
+      echo '[]'; exit 0
+    fi
+    if [[ "$args" == *"pulls/7"* ]]; then printf '{"number":7,"head":{"ref":"%s"},"base":{"ref":"master"}}\n' "$branch"; exit 0; fi ;;
+esac
+echo "fake gh: unsupported: $args" >&2; exit 1

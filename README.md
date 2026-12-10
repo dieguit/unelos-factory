@@ -16,6 +16,8 @@ Start with `u-route` and describe what you need. It triages the request, propose
 | `u-ui-change` | Same, for UI: house components, every state, real-browser proof with screenshots, visual review gate | done, blocked, needs-design |
 | `u-review` | Independent review, then confirm each finding | clean, findings |
 | `u-open-pr` | Draft the PR, open it on approval, watch CI, fix code failures (up to 3 pushes) | green, not-green, not-opened |
+| `u-respond-to-review` | Judge open review comments on evidence, then on approval fix, push, reply to each and watch CI | green, not-green, replied, no-feedback |
+| `u-isolate` | New git worktree and branch with a test baseline; continue in a new session there | isolated, not-isolated |
 
 [CATALOG.md](CATALOG.md) has the full tree and what is still planned; [docs/unelos-authoring.md](docs/unelos-authoring.md) has the engine facts and rules the pack follows.
 
@@ -45,7 +47,7 @@ Then open a new harness session and type `/unelos` (or `/unelos fix the login re
 
   `u-clarify` runs in your main session, on its model.
 - **Node + npx** for the Playwright MCP (`mcps/playwright.yaml`), used by `u-ui-change`. It runs an isolated browser profile, keeps its tool output in `/tmp/playwright-mcp` so nothing lands in your repo, and may write outside the project so screenshots go straight into run artifacts.
-- **`gh`**, authenticated, for `u-open-pr`.
+- **`gh`**, authenticated, for `u-open-pr` and `u-respond-to-review`.
 - **Python 3** only for running the evals.
 
 ## Personalization
@@ -58,6 +60,7 @@ The pack is a starting point; your copy in `.unelos/` is yours to change. Run `u
 - **Gates.** Each workflow owns the gates around external effects (send, open PR, CI). Remove a gate by routing its node straight to the next one, or add one with a `type: human-gate` node.
 - **Browser.** For headless runs, add `--headless` to `mcps/playwright.yaml`; to reuse a logged-in profile, drop `--isolated`.
 - **CI fix budget.** The 3-push limit is in `tasks/u-fix-pr-ci` and `tasks/u-watch-pr-ci`; change both.
+- **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo; name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
 - **Specialize.** For a stack or kind of change the generic workflow handles poorly, copy it (for example `u-ui-change` → `u-ui-change-mobile`), swap the agent or skills, and name it so `u-route` picks it ("pick the most specific workflow that fits").
 
 ## Evals
@@ -73,5 +76,5 @@ python3 -m unittest discover -s evals -p test_run.py             # the runner's 
 - `--models <file>` swaps the alias mapping (for example, every alias to a cheap model). `--main-model` sets the model for main-session steps, where a simulated user answers from the case's `"user"` script.
 - Gates are approved automatically; `"follow": true` starts the handoff of a finished `u-route` run as the next run.
 - Results (transcripts, artifacts, diff, verdict) go to `evals/results/` (git-ignored).
-- `open-pr` needs `GIT_ALLOW_PROTOCOL=file`; it uses a local origin and a fake `gh` that runs the real tests as CI.
+- `open-pr` and `respond-review` need `GIT_ALLOW_PROTOCOL=file`; it uses a local origin and a fake `gh` that runs the real tests as CI.
 - `react-expenses` installs its `node_modules` once per lockfile into `~/.cache/unelos-factory/`.

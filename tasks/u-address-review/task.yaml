@@ -1,0 +1,16 @@
+description: "Apply an approved review assessment: fix the accepted comments on the PR branch, push one normal commit, reply to every item. Never resolve threads, force-push or merge."
+skills:
+- u-implementing
+- u-fix-root-causes
+outcomes: [pushed, replied, blocked]
+instructions: |
+  Read pr.md and feedback.md. The approval covers feedback.md as written: fix only the `fix` items, post only its replies. replies.md (your output) is the log; on re-entry, read it first and continue where it stopped, never push or post anything twice.
+
+  1. Check out the PR branch and update it (`git pull --ff-only`). Leave unrelated working-tree changes alone; if they block the checkout, choose `blocked`.
+  2. Fix each `fix` item with the smallest change and a test that proves it, the way the project tests. Run the project's documented tests and checks for the files you changed; never weaken or skip a test. If an item turns out wrong or bigger than assessed, do not improvise: choose `blocked` and say why.
+  3. Commit only the files you changed, with a message naming what the review asked for, and `git push` (fast-forward). Never force-push, rebase, merge, amend or touch other branches.
+  4. Reply to each item, in the order of feedback.md, with its drafted reply (for a fix, add the pushed commit's short sha). Thread comment: `gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies -f body=<reply>`. Summary or conversation item: one `gh pr comment <n> --body-file <file>` that covers them all. Never resolve threads, dismiss reviews or request reviewers.
+
+  Write replies.md: the commit pushed (or none), the checks you ran with exit status, and each item with the reply posted and gh's result.
+
+  Choose `pushed` when a commit was pushed and every reply was posted, `replied` when there were no fixes and every reply was posted, `blocked` otherwise with what was already done.

@@ -1,0 +1,6 @@
+{
+  "request": "Set me up a separate worktree to add priorities to todos; leave my current checkout alone.",
+  "workflow": "u-isolate",
+  "project": "../todo-priorities/project",
+  "setup": "setup.sh"
+}

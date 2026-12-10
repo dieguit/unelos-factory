@@ -1,0 +1,55 @@
+name: u-respond-to-review
+description: "Answer the open review threads on a pull request: check each comment against the code, then on approval fix the valid ones, push, reply to every thread with the evidence, and watch CI (fixing code failures, up to 3 pushes). Never resolves threads or merges. Ends green, not-green, replied or no-feedback."
+start: assess
+nodes:
+  assess:
+    task: u-assess-review
+    agent: u-architect
+    execution: subagent
+    outputs: [pr.md, feedback.md]
+    next: {planned: gate, no-feedback: no-feedback}
+  gate:
+    type: human-gate
+    description: Approve to apply feedback.md as written (fix the accepted comments, push to the PR branch, post the drafted replies) and let CI failures be fixed with up to 3 pushes; reject with changes to the assessment.
+    inputs: [feedback.md]
+    next: {approved: address, rejected: assess}
+  address:
+    task: u-address-review
+    agent: u-builder
+    execution: subagent
+    inputs: [pr.md, feedback.md]
+    outputs: [replies.md]
+    next: {pushed: watch, replied: replied, blocked: address-gate}
+  address-gate:
+    type: human-gate
+    description: Addressing the review stopped (see replies.md for what was already pushed or posted). Reject after fixing the cause to continue; approve to stop here.
+    inputs: [feedback.md, replies.md]
+    next: {approved: not-green, rejected: address}
+  watch:
+    task: u-watch-pr-ci
+    agent: u-builder
+    execution: subagent
+    inputs: [pr.md]
+    outputs: [ci.md]
+    next: {green: green, failed: fix, blocked: ci-gate}
+  fix:
+    task: u-fix-pr-ci
+    agent: u-builder
+    execution: subagent
+    inputs: [pr.md, ci.md]
+    outputs: [ci-fix.md]
+    next: {pushed: watch, blocked: fix-gate}
+  ci-gate:
+    type: human-gate
+    description: The review fixes are pushed but CI did not clear (see ci.md). Approve to stop without green CI; reject after addressing the blocker to watch CI again.
+    inputs: [pr.md, ci.md]
+    next: {approved: not-green, rejected: watch}
+  fix-gate:
+    type: human-gate
+    description: The automatic CI repair stopped (see ci-fix.md). Approve to stop without green CI; reject after addressing the blocker to watch CI again.
+    inputs: [pr.md, ci.md, ci-fix.md]
+    next: {approved: not-green, rejected: watch}
+  green: {type: end}
+  not-green: {type: end}
+  replied: {type: end}
+  no-feedback: {type: end}

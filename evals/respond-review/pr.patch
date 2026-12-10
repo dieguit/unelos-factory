@@ -1,0 +1,31 @@
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index f5ce6c0..2eae3a3 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -28,6 +28,13 @@ class CliTest(unittest.TestCase):
+         self.run_cli("done", "1")
+         self.assertEqual(self.run_cli("list"), "1. [x] milk\n2. [ ] eggs\n")
+ 
++    def test_done_rejects_zero_and_negative_index(self):
++        self.run_cli("add", "milk")
++        for index in ("0", "-1"):
++            with self.assertRaises(SystemExit):
++                self.run_cli("done", index)
++        self.assertEqual(self.run_cli("list"), "1. [ ] milk\n")
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/todo/cli.py b/todo/cli.py
+index 3c9e00d..8840a7c 100644
+--- a/todo/cli.py
++++ b/todo/cli.py
+@@ -14,6 +14,8 @@ def main(argv=None) -> int:
+     done = sub.add_parser("done")
+     done.add_argument("index", type=int)
+     args = parser.parse_args(argv)
++    if args.cmd == "done" and args.index < 1:
++        parser.error("index must be 1 or more")
+ 
+     path = Path(os.environ.get("TODO_FILE", "todo.json"))
+     items = store.load(path)

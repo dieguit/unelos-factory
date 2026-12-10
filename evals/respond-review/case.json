@@ -1,0 +1,8 @@
+{
+  "request": "Address the review comments on my PR.",
+  "workflow": "u-respond-to-review",
+  "project": "../todo-priorities/project",
+  "patch": "pr.patch",
+  "setup": "setup.sh",
+  "bin": "bin"
+}

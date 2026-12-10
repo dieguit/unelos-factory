@@ -1,0 +1,17 @@
+name: u-isolate
+description: "Set up a git worktree on a new branch with a passing test baseline, so the work runs apart from the current checkout. The chain continues in a new session opened in the worktree. Ends isolated or not-isolated."
+start: isolate
+nodes:
+  isolate:
+    task: u-isolate
+    agent: u-builder
+    execution: subagent
+    outputs: [worktree.md]
+    next: {ready: isolated, baseline-failing: baseline-gate, blocked: not-isolated}
+  baseline-gate:
+    type: human-gate
+    description: The worktree is ready but the project's tests already fail before any change (see worktree.md). Approve to work there anyway; reject after fixing the cause to rerun setup.
+    inputs: [worktree.md]
+    next: {approved: isolated, rejected: isolate}
+  isolated: {type: end}
+  not-isolated: {type: end}

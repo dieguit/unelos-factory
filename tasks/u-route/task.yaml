@@ -10,6 +10,8 @@ instructions: |
   - Review only: u-review. Add u-review after a change when risk is high.
   - Question about the code that needs tracing: u-explain (triage already answers the quick ones).
   - Pull request: end with u-open-pr only when the requester asks for one.
+  - Review comments on an open PR: u-respond-to-review.
+  - Separate worktree or branch: only when the requester asks for one, u-isolate alone. The work continues in a new session opened in the worktree, so put the full request in the handoff for that session.
   Workflows pass files by name along a chain (spec.md, design.md, plan.md, diagnosis.md), so do not map inputs for those.
 
   Write handoff.yaml:

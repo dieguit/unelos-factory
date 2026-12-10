@@ -127,7 +127,7 @@ Independent judgment of a change.
   - ↳ security-review: trust boundaries, authz, secrets (OWASP).
   - ↳ api-review: compatibility, contract.
   - ↳ perf-review
-- **S respond-to-review**: evaluate feedback on evidence, fix or justify. `todo` · sp receiving-code-review, ps-address-threads
+- **W respond-to-review**: judge each open review comment on evidence (fix, decline, ask), approval gate, then one fast-forward commit, a reply per item, CI watch and auto-fix. Never resolves threads. `drafted` (workflow u-respond-to-review) · sp receiving-code-review, ps-address-threads
 
 ### 10. Deliver
 
@@ -137,7 +137,7 @@ Get the change out. External effects own their gates.
 - **W babysit-pr**: CI, conflicts, review threads until merge-ready. `todo` · ps babysit, ps-fix-ci
 - **W release**: version, changelog, tag, publish. `todo` · new
 - **S finish-branch**: verify, then merge / PR / keep / discard. `todo` · sp finishing-a-development-branch
-- **S isolate**: worktree with a passing baseline. `todo` · sp using-git-worktrees, omos worktrees
+- **W isolate**: worktree on a new branch outside the repo, agent setup copied, test baseline; the chain continues in a new session there (the engine runs every step in the project folder). `drafted` (workflow u-isolate) · sp using-git-worktrees, omos worktrees
 
 ### 11. Learn
 

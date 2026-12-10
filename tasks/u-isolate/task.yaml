@@ -1,0 +1,13 @@
+description: "Create a git worktree on a new branch for the request, set it up, and record a baseline of the project's tests there. Never touch the current checkout."
+outcomes: [ready, baseline-failing, blocked]
+instructions: |
+  Isolate the request's work in a new worktree, so the current checkout stays as it is.
+
+  1. Base: the current HEAD (or the base the request names). Uncommitted changes stay in the current checkout; list them in worktree.md, never stash, move or commit them.
+  2. Create the worktree with the tool the project or the user's docs name (AGENTS.md), else `git worktree add -b <branch> <path> <base>`. Branch: a new name in the project's style, from the request. Path: the one those docs name, else `<parent of the repo>/<repo name>.worktrees/<branch with / as ->`, outside the repo so nothing needs ignoring. Never reuse an existing branch or path.
+  3. Copy in only the git-ignored files the work needs that git does not bring: agent setup (`.unelos/` without `active-run`, harness folders and files such as `.opencode/`, `.claude/`, `opencode.json`) and local config the docs say is needed to run (such as `.env`). Never copy dependencies or build output; install dependencies with the project's documented command instead.
+  4. Baseline: run the project's documented test command in the worktree, read the output and exit status.
+
+  Write worktree.md: path, branch, base commit, files copied, setup commands with exit status, the baseline command and its result (failures quoted), uncommitted changes left in the current checkout, and how to continue: "Open a new agent session in <path> and run `/unelos <the request>`."
+
+  Choose `ready` when the worktree exists and the baseline passed (or the project has no tests; say so), `baseline-failing` when tests fail before any change, `blocked` when the worktree could not be created, with what was done.
