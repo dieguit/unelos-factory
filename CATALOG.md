@@ -94,8 +94,8 @@ Edit the project.
 
 - **S implement**: build → checks → verify, loops on failure (pstack build-and-prove merged in). `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
   - ↳ implement-tdd: red → green → refactor.
-  - ↳ ui-change: views, states, styling, accessibility; builder self-checks and verifier proves in a real browser (Playwright MCP), screenshots for a visual-review gate. `drafted` (workflow u-ui-change, skills u-ui-building/u-ui-verifying)
-    - ↳ react-component: component, props, stories/tests, house primitives.
+  - ↳ ui-change: views, states, styling, accessibility; builder self-checks and verifier proves in a real browser (Playwright MCP), before/after and per-state screenshots in change.md and verification.md for a visual-review gate; ships mcps/playwright.yaml (isolated, output outside the repo). `drafted` (workflow u-ui-change, skills u-ui-building/u-ui-verifying)
+    - react: a conditional section in u-ui-building (effects, derived state, keys, controlled inputs, typed props), not a separate workflow; split out only if React builds need their own graph. Eval react-expenses (Vite + React 19 + shadcn/Base UI seed).
   - ↳ api-change: handler, validation at boundary, contract tests.
   - ↳ data-migration: reversible, staged, backfill, rollback.
   - ↳ dependency-change: add/upgrade/remove, changelog review, breaking changes.

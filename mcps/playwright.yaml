@@ -1,0 +1,10 @@
+# Browser for UI builders and verifiers. Isolated profile so parallel runs don't collide; tool output outside the
+# project so nothing leaks into the repo; file access beyond the project so screenshots go straight into run artifacts.
+type: local
+command:
+- npx
+- '@playwright/mcp@latest'
+- --isolated
+- --output-dir
+- /tmp/playwright-mcp
+- --allow-unrestricted-file-access

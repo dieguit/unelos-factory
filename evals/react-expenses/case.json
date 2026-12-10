@@ -1,0 +1,5 @@
+{
+  "request": "Let me delete an expense from the list. Ask for confirmation before deleting, and the total must update. When the last expense is gone, show an empty state that invites adding one.",
+  "workflow": "u-ui-change",
+  "setup": "setup.sh"
+}

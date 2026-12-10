@@ -5,11 +5,19 @@ description: "Verify a UI change in a real browser with the Playwright tools and
 
 # UI verifying
 
-- **Real app, real browser.** Start the app the way the project's docs say, then drive it with the Playwright tools. Read the page through `browser_snapshot` (roles and accessible names) and act through it; a page that renders proves nothing.
-- **Every requirement, every state.** Do each requested flow end to end, including its empty, error and edge states, then one existing flow on the changed screen that relies on what changed.
-- **Keyboard and focus.** Do the main flow with the keyboard only: tab order, visible focus, Enter/Escape, and shortcuts not firing while typing in a field.
-- **Two widths.** Repeat the key screen at 390px and 1280px wide; nothing cut off, overlapping or unreachable.
-- **Every check here is required.** One you skipped or could not do (a width, a screenshot, a state) makes the verdict inconclusive, never pass; say which.
-- **Screenshots are evidence for the human.** Take one per requirement and state (`browser_take_screenshot`), copy them into a `shots/` folder next to your report and embed each as `![what it shows](shots/name.png)` beside the step it proves. Use them to judge layout; use the snapshot to judge behavior.
-- **Check the console.** Read `browser_console_messages`; an error caused by the change is a failure.
-- Stop the servers you started.
+Start the app the way the project's docs say, then drive it with the Playwright tools. Read the page through `browser_snapshot` (roles and accessible names) and act through it; a page that renders proves nothing. Screenshots go straight into a `shots/` folder next to your report: give `browser_take_screenshot` the absolute path.
+
+Work through this list in order. Each step ends with its screenshot, taken before you move on:
+
+1. **Each requirement, end to end.** Do the requested flow, then each state it has (the request's, and the states listed in change.md: confirm, cancel, empty, error, long content). Screenshot each result.
+2. **One existing flow** on the changed screen that relies on what changed. Screenshot.
+3. **Keyboard only.** Redo the main flow without the mouse: tab order, visible focus, Enter and Escape, no shortcut firing while typing in a field. Dialogs: focus moves in, Tab stays inside, Escape closes, focus returns to the trigger. Screenshot the focused dialog.
+4. **Widths.** The key screen at 390px and at 1280px; nothing cut off, overlapping or unreachable. Add dark mode only when the project defines dark theme colors. Screenshot each.
+5. **Built like the house.** A browser-native dialog (`alert`, `confirm`, `prompt`), a hard-coded color, or controls that share one accessible name across items ("Delete" on every row) is a failure.
+6. **Console.** Read `browser_console_messages`; an error caused by the change is a failure.
+
+Compare your screenshots with the "before" shots in change.md. In the report's table, every row embeds its screenshot as `![what it shows](shots/name.png)`.
+
+Do every step before you decide. `inconclusive` is for a step you could not do (the app does not start, the browser is unavailable), named in the report; never for a step you skipped. A row without a screenshot is not a pass.
+
+Leave no screenshots or tool folders (such as `.playwright-mcp/`) in the project, and stop the servers you started.

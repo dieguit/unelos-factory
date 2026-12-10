@@ -13,6 +13,6 @@ instructions: |
 
   Then check what the change could break (u-blast-radius): first the existing flows that read, show or rely on the changed state (run them after the change, using what the changed output shows), then guards it might have weakened (after excluding files from a tool, show a real problem in an included file is still caught). Invalid-input checks come last. Undo any temporary edit you make for this and confirm the tree is back as it was.
 
-  Write verification.md: what you ran, what you observed, the verdict. Embed screenshots inline as `![what it shows](relative/path.png)`. Choose `pass` only with direct evidence; `fail` with exact reproduction steps; `inconclusive` when the surface could not be reached or the evidence is ambiguous, saying what is missing.
+  Write verification.md: the verdict, what you ran and what you observed, then a table with one row per requirement and state: what you did, the result, the evidence (command output, or for a UI an embedded screenshot `![what it shows](relative/path.png)`). A row without evidence makes the verdict inconclusive. Choose `pass` only with direct evidence; `fail` with exact reproduction steps; `inconclusive` when the surface could not be reached or the evidence is ambiguous, saying what is missing.
 
   On re-entry, update your outputs in place using the feedback you received.

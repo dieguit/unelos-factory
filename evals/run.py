@@ -87,7 +87,7 @@ def main():
     proj, home = tmp / "proj", tmp / "home"
     shutil.copytree(case_dir / case.get("project", "project"), proj)
     shutil.copytree(FACTORY, proj / ".unelos", ignore=lambda d, names: [
-        n for n in names if Path(d) == FACTORY and n not in ("agents", "skills", "tasks", "workflows")])
+        n for n in names if Path(d) == FACTORY and n not in ("agents", "skills", "tasks", "workflows", "mcps")])
     (proj / ".unelos/project.yaml").write_text("{}\n")
     git(proj, "init", "-q")
     (proj / ".git/info/exclude").write_text(".unelos/\nopencode.json\n")
@@ -312,7 +312,8 @@ def enable_mcps(proj, ids):
     config.unlink(missing_ok=True)
     servers = {}
     for mcp_id in ids:
-        d = yaml.safe_load((REAL_HOME / ".config/unelos/mcps" / f"{mcp_id}.yaml").read_text())
+        path = proj / ".unelos/mcps" / f"{mcp_id}.yaml"  # project definitions win, as in the engine
+        d = yaml.safe_load((path if path.exists() else REAL_HOME / ".config/unelos/mcps" / f"{mcp_id}.yaml").read_text())
         if d.get("type") == "local":
             command = list(d["command"])
             if mcp_id == "playwright":
