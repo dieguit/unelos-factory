@@ -1,10 +1,7 @@
 description: "Implement the agreed change (or the next plan task), recording every touched file."
 skills:
 - u-implementing
-- u-smallest-change
 - u-boundary-and-types
-- u-test-behavior
-- u-prove-it
 - u-blast-radius
 - u-fix-root-causes
 outcomes: [done, next-task, blocked, needs-design]

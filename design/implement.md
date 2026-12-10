@@ -76,8 +76,8 @@ Candidate build principles: fix-root-causes, laziness-protocol / subtract-before
 - No commits per task (Deliver commits; change.md lists files per task).
 - build runs the relevant checks once at the end (overlaps Verify on purpose: no handing off broken code).
 - Fifth failed round → blocked (prompt-level cap; the engine does not count visits).
-- Skills unelos inlines every attached skill body into the prompt, so build keeps a short always-on set: implementing, smallest-change, boundary-and-types, test-behavior, prove-it. Conditional principles attach where their situation is guaranteed (bug-fix: fix-root-causes, attack-the-premise, full TDD; refactor: minimize-reader-load, migrate-callers; data/jobs: idempotency; risky/review: blast-radius). Agent conduct: u-worker.
+- Skills unelos inlines every attached skill body into the prompt, so build keeps a short always-on set: implementing (which carries smallest-change, test-behavior and prove-it), boundary-and-types, blast-radius, fix-root-causes. Conditional principles attach where their situation is guaranteed (bug-fix: fix-root-causes, attack-the-premise, full TDD; refactor: minimize-reader-load, migrate-callers; data/jobs: idempotency; risky/review: blast-radius). Agent conduct: u-worker.
 
 ## Files
 
-workflows/u-implement.yaml · tasks/u-{build,run-checks,verify} · agents/u-{builder,verifier} · skills/u-{implementing,smallest-change,boundary-and-types,test-behavior,prove-it,worker}
+workflows/u-implement.yaml · tasks/u-{build,run-checks,verify} · agents/u-{builder,verifier} · skills/u-{implementing,boundary-and-types,blast-radius,fix-root-causes,worker}

@@ -5,7 +5,7 @@ description: "Verify a UI change in a real browser with the Playwright tools and
 
 # UI verifying
 
-Start the app the way the project's docs say, then drive it with the Playwright tools. Read the page through `browser_snapshot` (roles and accessible names) and act through it; a page that renders proves nothing. Screenshots go straight into a `shots/` folder next to your report: give `browser_take_screenshot` the absolute path.
+Start the app the way the project's docs say, then drive it with the Playwright tools. Start your own server and use the exact URL it prints: another app may already hold the default port (pass a free port when the command takes one), and a page on a port you did not start is not this project. Read the page through `browser_snapshot` (roles and accessible names) and act through it; a page that renders proves nothing. Dialogs and sheets animate: after opening or closing one, wait a moment (`browser_wait_for`) and take a fresh snapshot before judging; when a result contradicts the builder's proof, repeat it once before calling it a failure. Screenshots go straight into a `shots/` folder next to your report: give `browser_take_screenshot` the absolute path.
 
 Work through this list in order. Each step ends with its screenshot, taken before you move on:
 

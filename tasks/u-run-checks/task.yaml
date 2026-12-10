@@ -3,7 +3,7 @@ outcomes: [pass, fail]
 instructions: |
   Find the project's build, lint, typecheck and test commands in its docs (AGENTS.md, CLAUDE.md, README) and CI config. Run only the ones that cover the files in change.md: the stacks and areas those files belong to, plus any check that reads a changed config file. Skip the rest (a frontend-only change does not run the backend suite) and list them as skipped with the reason. Use a project's file- or package-scoped form of a command when it has one.
 
-  Do not invent commands; a check the project does not define is "not available", not a failure. Do not fix anything and do not rerun a failure to make it pass.
+  Run only commands the project defines; do not write your own repro or smoke-test scripts (that is the verify step's job). A check the project does not define is "not available", not a failure. Do not fix anything and do not rerun a failure to make it pass.
 
   Write checks.md: each command run, its exit status and the relevant output; then skipped checks with the reason; then checks not available. A command that fails or cannot run is a failure, with the reason. Choose `pass` only when every command run passed, else `fail`.
 

@@ -5,7 +5,7 @@ description: "Build a user-facing UI change the way a careful frontend developer
 
 # UI building
 
-1. **Look before you build.** Find the screen, the components it uses, the house primitives (`components/ui` or the project's equivalent), tokens and existing tests. Start the app the way the project's docs say and screenshot the affected screen as it is now (the "before").
+1. **Look before you build.** Find the screen, the components it uses, the house primitives (`components/ui` or the project's equivalent), tokens and existing tests. Start the app the way the project's docs say and screenshot the affected screen as it is now (the "before"). Start your own server and use the exact URL it prints: another app may already hold the default port (pass a free port when the command takes one), and a page on a port you did not start is not this project.
 2. **List the states.** Write down every state the change has: default, interaction steps (open, confirm, cancel), empty, loading, error, disabled, long or missing content. This list is what you build, test and screenshot.
 3. **House first.** Use the project's components, variants and tokens; the design system's look is the target. Never use a browser-native dialog (`alert`, `confirm`, `prompt`) or a raw control where the house has a component. Add custom UI only for a real gap, built from the same primitives and tokens; no hard-coded colors. If the project has stories (Storybook, Ladle), add or update one per state.
 4. **Accessible by construction.**
