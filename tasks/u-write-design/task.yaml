@@ -3,6 +3,9 @@ skills:
 - u-smallest-change
 - u-blast-radius
 - u-boundary-and-types
+- u-model-the-domain
+- u-idempotent-operations
+- u-separate-shared-state
 instructions: |
   Read the request, any supplied spec.md, and the code and tests the change touches. spec.md is optional; ignore it under "Missing inputs" and work from the request.
 

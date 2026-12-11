@@ -22,10 +22,10 @@ The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstac
 
 ## What's inside
 
-- **12 workflows.** All can be started directly; the router chains them.
-- **22 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
-- **6 agents.** Architect, builder, reviewer, verifier, and a UI builder and UI verifier with a browser.
-- **13 skills.** Method skills (`u-clarifying`, `u-planning`, `u-implementing`, `u-ui-building`, `u-ui-verifying`) and short principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-prove-it`, ...). Each task and agent gets only the ones it uses; Unelos inlines them into the prompt, so they stay short.
+- **13 workflows.** All can be started directly; the router chains them.
+- **23 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
+- **8 agents.** Architect, builder, three reviewers (one per model family, for the council), verifier, and a UI builder and UI verifier with a browser.
+- **25 skills.** Method skills (`u-clarifying`, `u-planning`, `u-implementing`, `u-ui-building`, `u-ui-verifying`), principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-model-the-domain`, `u-minimize-reader-load`, ...) attached to the tasks where they always apply, and stack skills (`u-react`, `u-typescript`, `u-rust`, `u-tauri`) you attach per project. Unelos inlines every attached skill into the prompt, so each stays short.
 - **1 MCP.** Playwright, for the UI agents.
 
 Everything is prefixed with `u-` so it doesn't collide with your own definitions.
@@ -47,6 +47,7 @@ The pack is project-scoped: copy it into each project where you want it. Unelos 
    |---|---|---|
    | `smart` | architect, builder, UI builder | your strongest coding model |
    | `smart-2` | reviewer | a strong model from a *different* family than `smart`, so the review is independent |
+   | `smarter` | third council reviewer | a third family, for `u-review-council` |
    | `balanced` | verifier, UI verifier | a capable, cheaper model |
 
    `u-clarify` runs in your main session, on its model. A missing alias fails the harness build, so do this first.
@@ -99,6 +100,7 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 | `u-implement` | Build an agreed change. | Builds with tests, runs the project's own checks, then a different agent verifies on the real surface. Failures loop back to the build. | done, blocked, needs-design |
 | `u-ui-change` | The result is something users see. | `u-implement` for UI: house components, every state, keyboard and two widths, screenshots as proof, a verifier walking a checklist in a real browser, then your visual review. | done, blocked, needs-design |
 | `u-review` | You want a change reviewed. | A reviewer on a different model family, then a verifier confirms each finding and drops what it can't reproduce. Report only. | clean, findings |
+| `u-review-council` | The change is high risk. | Maps the risk, then three reviewers on three model families review in parallel, aiming at it; a verifier confirms each finding with a check, since agreement is not evidence. Report only. | clean, findings |
 | `u-open-pr` | The work is ready to ship. | Drafts the PR, opens it on approval, watches CI and fixes code failures with up to 3 pushes. | green, not-green, not-opened |
 | `u-respond-to-review` | Reviewers left comments on your PR. | Judges each open comment against the code (fix, decline with evidence, or ask), then on approval pushes one commit, replies to every comment and watches CI. Never resolves threads. | green, not-green, replied, no-feedback |
 | `u-isolate` | You want the work apart from your checkout. | Creates a worktree on a new branch next to the repo, copies the agent setup, records a test baseline. You continue in a new session there. | isolated, not-isolated |
@@ -117,6 +119,10 @@ You can give this section to an agent: "personalize unelos-factory for this proj
 Your copy in `.unelos/` is yours to change. Run `unelos harness build` after editing. Keep ids, outcomes and routes as they are; other workflows and the router rely on them.
 
 - **Project conventions go in your project, not the pack.** Agents read `AGENTS.md` (or your contributing docs) for how to run, test and check. Put commands, style rules and "never touch X" there. This is the highest-value step.
+- **Specialize the agents for your stack.** Workflows name agents by role (`u-builder`, `u-ui-builder`, `u-reviewer*`), so you specialize a role by changing what its agent carries; the workflows and the router stay the same. The pack ships `u-react`, `u-typescript`, `u-rust` and `u-tauri`; `u-ui-builder` carries `u-react` and `u-typescript` by default. Add the backend's stack skills to `u-builder` and the reviewers' `skills:`:
+  - Tauri app with a Rust core (like unelos-app): `u-builder` and reviewers get `u-rust`, `u-tauri`; `u-ui-builder` also gets `u-tauri`.
+  - NestJS backend with a React frontend: `u-builder` and reviewers get `u-typescript` (it covers NestJS DTOs and pipes); put Nest-specific rules in a skill of your own.
+  - Angular instead of React: write `skills/my-angular/SKILL.md` with your Angular rules and swap it for `u-react` on `u-ui-builder`.
 - **Add a domain skill.** Write `.unelos/skills/<name>/SKILL.md` (API rules, design-system notes, data conventions) and add it to an agent's `skills:`. Skills are inlined into every prompt for that agent, so keep them short and always relevant. Use your own prefix for new items.
 - **Tighten or loosen a step.** Edit the task in place, for example `tasks/u-build` or `tasks/u-review-change`.
 - **Gates.** Each workflow owns the gates around its external effects. Remove one by routing its node straight to the next, or add one with a `type: human-gate` node.

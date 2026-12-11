@@ -1,4 +1,6 @@
 description: "Write the pull request (branch, files, title, body) for finished work from the run's evidence. Change nothing."
+skills:
+- u-technical-writing
 instructions: |
   Read the request and whichever of change.md, verification.md, diagnosis.md and spec.md are present; any may be missing: use `git status` and `git diff` instead, never ask for them. Follow the project's contributing docs and recent commit messages for conventions.
 

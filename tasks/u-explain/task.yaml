@@ -1,6 +1,7 @@
 description: "Answer a question about how the code works or why it is this way, traced to file:line and checked by running it. Read-only."
 skills:
 - u-prove-it
+- u-technical-writing
 instructions: |
   Read the request (the question) and the code it asks about. Answer only what was asked. Do not edit project files; experiments go in a temporary directory outside the project and are deleted after.
 
@@ -9,6 +10,6 @@ instructions: |
   Write explanation.md:
   - **Answer:** two to five lines a reader can act on, first.
   - **How it works:** the path step by step, each step with file:line.
-  - **Evidence:** what you ran and what it showed.
+  - **Evidence:** each exact command you ran (in a code block) and the output it showed.
   - **Surprises:** behavior a reader would not expect from the names or comments (edge cases, hidden effects), or "none found".
   - **Unverified:** anything stated from reading only.

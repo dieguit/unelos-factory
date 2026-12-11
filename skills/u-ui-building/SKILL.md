@@ -16,11 +16,6 @@ description: "Build a user-facing UI change the way a careful frontend developer
 6. **Check it in the browser.** With the Playwright tools, do the flow with clicks and keys, then screenshot every state from step 2, at 390px and 1280px wide for the main screen, and in dark mode when the project defines dark theme colors. Look at each screenshot and fix what is off. Also run one existing flow on that screen.
 7. **Proof in change.md.** Save each screenshot straight into a `shots/` folder next to change.md (give `browser_take_screenshot` the absolute path) and add a **Proof** section: before and after of the screen, then one screenshot per state, each embedded as `![what it shows](shots/name.png)`, plus the test and check commands with their results. A UI change without this proof is not done. Leave no screenshots, logs or tool folders (such as `.playwright-mcp/`) in the project, and stop the servers you started.
 
-## React
+## Stack
 
-When the project uses React:
-- Derive values during render (totals, filtered lists, validity); no state that mirrors props or other state, and no `useEffect` for that or to react to an event: do it in the event handler. Effects only sync with outside systems.
-- State lives in the nearest common owner of the components that use it; children get data and callbacks as typed props.
-- Stable keys from data ids, never the array index for lists that change.
-- An input is either controlled (`value` + `onChange`) or uncontrolled (`defaultValue`) for its whole life.
-- Compose house primitives the way the project already does (`asChild`, `render` props, variants) instead of wrapping or restyling them.
+Framework rules come from the stack skills attached to you (for example u-react, u-typescript).

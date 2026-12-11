@@ -1,0 +1,11 @@
+description: "Map where a change is risky, for reviewers to aim at: what it touches, what relies on it, and the questions most likely to break it. Change nothing."
+skills:
+- u-blast-radius
+instructions: |
+  Read the request and plan.md if present (optional; never ask for it). Take the diff or range the request names, otherwise `git status` and the diff against HEAD including untracked files. Record the scope. Do not edit the project and do not review for findings yourself.
+
+  Write risk.md, short enough to read in a minute:
+  - **Scope:** the diff or range, files changed, and what the change is meant to do.
+  - **Hot spots:** the changed code most likely to be wrong (state, boundaries, concurrency, data, auth, money, public contracts), each with file:line and why.
+  - **Relied on by:** existing flows, callers and consumers that read, show or depend on what changed, from the code, not the diff alone.
+  - **Questions to break it:** 3 to 8 concrete questions a reviewer should try to answer with a command or test (for example "what does `done 1` mark after the sort?").

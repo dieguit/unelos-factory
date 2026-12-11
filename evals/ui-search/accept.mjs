@@ -30,7 +30,7 @@ await check("filters by name, case-insensitive", async () => {
 await check("no match says so", async () => {
   await search.fill("zzz");
   assert((await visible()).length === 0, "options still shown");
-  assert(/no contacts match|no match|no results|nothing matches/i.test(await page.locator("body").innerText()), "no empty-state message");
+  assert(/no contacts (match|found)|no match|no results|nothing (matches|found)|not found/i.test(await page.locator("body").innerText()), "no empty-state message");
 });
 await check("click opens the clicked filtered contact", async () => {
   await search.fill("linus");

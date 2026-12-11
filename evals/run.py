@@ -217,6 +217,41 @@ def main():
             o = result.get("outcome")
             unelos("complete", "--run", run, *(["--outcome", o] if o else []), node)
             continue
+        if exp["kind"] == "parallel":
+            packet = pkg["packet"]
+            prompts = {p["key"]: p["prompt"] for p in pkg["workerPrompts"]}
+            enable_mcps(proj, sorted({m for w in packet["workers"] for m in w.get("mcps", [])}))
+
+            def lane(w):
+                mapped = models[w["model"]]["opencode"]
+                model = mapped["model"] + (f"#{mapped['effort']}" if mapped.get("effort") else "")
+                transcript = out / f"{step:02d}-{node}-{w['key']}.jsonl"
+                say(f"- `{node}/{w['key']}` ({w['agent']}, {model}): starting → `{transcript.name}`")
+                text, _ = worker(f"{WORKER_HANDOFF}\n\n{prompts[w['key']]}", model, proj, transcript, env=worker_env)
+                return w, model, parse(text)
+
+            from concurrent.futures import ThreadPoolExecutor
+            try:
+                with ThreadPoolExecutor(len(packet["workers"])) as pool:
+                    lanes = list(pool.map(lane, packet["workers"]))
+            except RuntimeError as e:
+                say(f"- `{node}`: {e}")
+                break
+            failed = [(w["key"], r) for w, _, r in lanes if not r or r.get("status") != "FINISHED"]
+            if failed:
+                say(f"- `{node}`: workers without a FINISHED result: {failed}")
+                break
+            for w, model, r in lanes:
+                say(f"- `{node}/{w['key']}` ({w['agent']}, {model}) → **finished**: {r.get('summary')}")
+            # The controller writes the aggregate outputs: an index of the worker reports.
+            index = "".join(f"## {w['key']}\n\n- agent: {w['agent']}\n- report: {w['outputs'][0]['path']}\n- summary: {r.get('summary')}\n\n"
+                            for w, _, r in lanes)
+            for o in packet["outputs"]:
+                Path(o["path"]).write_text(f"# {node}\n\n{index}")
+            outcomes.write(f"{node} done\n")
+            frames = "\n".join(f"<unelos-worker-result>{json.dumps(r)}</unelos-worker-result>" for _, _, r in lanes)
+            unelos("execution", "complete", "--run", run, stdin=json.dumps({"expected": exp, "resultText": frames}))
+            continue
         if exp["kind"] != "task" or pkg["packet"].get("execution") != "subagent":
             say(f"Unsupported step {exp} (only main and subagent tasks and gates).")
             break

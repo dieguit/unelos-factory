@@ -2,6 +2,7 @@ description: "Turn a request into an agreed spec through a conversation with the
 skills:
 - u-clarifying
 - u-visual-companion
+- u-experience-first
 instructions: |
   This is a conversation with the user in their session. Follow the u-clarifying skill. Read the request and the project first. On re-entry, the user's correction comes first; spec-questions.md, when present, lists what a cold reader found open in spec.md: answer from the project or settle it as your proposal where you can, ask the user only what changes what gets built, then update spec.md.
 

@@ -2,6 +2,9 @@ instructionsFile: instructions.md
 skills:
 - u-worker
 - u-ui-building
+- u-react
+- u-typescript
+- u-experience-first
 mcps:
 - playwright
 model: smart

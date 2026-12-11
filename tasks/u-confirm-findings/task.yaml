@@ -1,7 +1,7 @@
 description: "Independently check candidate findings and publish the final review."
 outcomes: [clean, findings]
 instructions: |
-  Read the request, findings.md and plan.md if present. If plan.md is missing, proceed without asking for it. Check every candidate against the scoped diff and surrounding source yourself. Use source evidence when it establishes the claim (e.g. two owners for the same domain rule); otherwise rerun a focused reproduction where feasible. Distinguish a refuted claim from one you could not verify. Merge duplicates by root cause. Do not edit the project or fix findings; use scratch space outside it if needed.
+  Read the request, findings.md (with several reviewers it indexes their reports: read every report it names), and risk.md and plan.md if present. If plan.md is missing, proceed without asking for it. Check every candidate against the scoped diff and surrounding source yourself. Use source evidence when it establishes the claim (e.g. two owners for the same domain rule); otherwise rerun a focused reproduction where feasible. Distinguish a refuted claim from one you could not verify. Merge duplicates by root cause, noting which reviewers raised each; agreement between reviewers is not evidence, a check is. Do not edit the project or fix findings; use scratch space outside it if needed.
 
   Write review.md with:
   - `## Scope`: diff or range reviewed and limits.

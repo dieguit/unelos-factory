@@ -122,6 +122,7 @@ Prove it works. Claims are not evidence.
 Independent judgment of a change.
 
 - **W review**: one independent reviewer, then a verifier checks each finding and writes the final report without fixing anything. `drafted` · ps-review, sp requesting-code-review
+  - ↳ review-council: risk map, three reviewers on three model families in parallel aimed at it, verifier confirms each finding. `drafted` (workflow u-review-council) · ps-review
   - ↳ security-review: trust boundaries, authz, secrets (OWASP).
   - ↳ api-review: compatibility, contract.
   - ↳ perf-review
@@ -171,4 +172,8 @@ Production operations, incidents, monitoring, product discovery.
 
 ## Skills
 
-To be filled per node during deep dives. Cross-cutting candidates: ps-worker, ps-principle-*, sp test-driven-development, sp verification-before-completion, omos verification-planning, omos step-back, OWASP checklists.
+Unelos inlines every attached skill into the prompt, so a skill is attached only where its situation always applies.
+
+- **Method** (one per kind of step): u-clarifying, u-planning, u-implementing, u-ui-building, u-ui-verifying, u-visual-companion; conduct u-worker.
+- **Principles**, by attachment: build u-boundary-and-types, u-blast-radius, u-fix-root-causes, u-build-the-lever · design u-smallest-change, u-model-the-domain, u-idempotent-operations, u-separate-shared-state · review u-minimize-reader-load, u-no-comments · clarify and UI builder u-experience-first · PR and explain u-technical-writing · root cause u-attack-the-premise · verifiers u-prove-it.
+- **Stack** (attached per project to the role agents; workflows unchanged): u-react and u-typescript on u-ui-builder by default; u-rust, u-tauri, u-typescript for u-builder and reviewers via personalization. Todo: OWASP checklist for security-review, SQL/migrations for data-change.

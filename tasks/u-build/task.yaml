@@ -4,6 +4,7 @@ skills:
 - u-boundary-and-types
 - u-blast-radius
 - u-fix-root-causes
+- u-build-the-lever
 outcomes: [done, next-task, blocked, needs-design]
 instructions: |
   Follow the u-implementing skill. Read the request and any inputs provided; feedback from failed checks, verification or review comes first. Use spec.md, plan.md, design.md and diagnosis.md when present; any of them may be missing: proceed from the request and available inputs, never ask for them. With a diagnosis: write its regression test first and watch it fail, fix at the cause it names (u-fix-root-causes), cover every place listed under "Same fault elsewhere", and carry its "How to prove it" into change.md. Ask only if a decision is needed to proceed safely, not just because a file is missing.
