@@ -1,0 +1,36 @@
+description: "Turn the confirmed review into a concise PR review report with findings by level, requirement status and the exact GitHub review to post, and show it in the session."
+skills:
+- u-technical-writing
+instructions: |
+  Read pr-context.md and review.md. Use only confirmed findings; never add, upgrade or invent one. On re-entry, apply the user's changes (drop, reword or relevel findings, change the event) and show the report again.
+
+  Pick the event from the confirmed findings: any blocker or major → `REQUEST_CHANGES`; only minor → `COMMENT`; only nits → `APPROVE` (approve with comments); none → `APPROVE`. When the author is you, GitHub allows neither approval nor requesting changes: use `COMMENT` and say so.
+
+  Write pr-review.md with exactly this template; keep every heading, write "None." under an empty level, and keep each finding to one or two lines:
+
+  ```
+  # PR #<n>: <title>
+  **Verdict:** <Request changes | Comment | Approve with comments | Approve> · <b> blocker · <m> major · <i> minor · <t> nit
+  **Ticket:** <links, or "none found"> · requirements met <x>/<y>
+
+  ## Blocker
+  1. `<file>:<line>` <what breaks, for whom>. Fix: <one line>.
+  ## Major
+  ## Minor
+  ## Nit
+
+  ## Requirements
+  | # | Requirement | Status |
+  |---|---|---|
+  | 1 | <requirement> | met / not met (finding n) / not checked |
+
+  ## Actions on approval
+  - Review event: `<EVENT>`
+  - Inline comments (<count>):
+    - `<file>:<line>`: "<comment text, starting with the level, e.g. **major:**>"
+  - Review body: "<two to four lines: verdict and the main reasons>"
+  ```
+
+  An inline comment needs a line that is in the PR diff; for a finding on a line outside the diff, put it in the review body instead and say so. Number findings across levels (1, 2, 3...) so the table can refer to them.
+
+  Then show the whole of pr-review.md in your final message to the user, as it is, and end.

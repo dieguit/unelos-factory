@@ -1,0 +1,12 @@
+description: "Post the approved PR review exactly as pr-review.md describes, in one GitHub review, then remove the review worktree. Never merge, push or edit code."
+outcomes: [posted, blocked]
+instructions: |
+  Read pr-context.md and pr-review.md. The approval covers the event, the inline comments and the review body exactly as written in "Actions on approval"; post nothing else and do not reword them.
+
+  1. Remove the review worktree named in pr-context.md first (`git worktree remove --force <path>`); the review no longer needs it. Never touch the current checkout.
+  2. Build one JSON payload in a `mktemp` file outside the project: `{"commit_id": <head commit>, "event": <EVENT>, "body": <review body>, "comments": [{"path", "line", "side": "RIGHT", "body"}...]}`, and post it once: `gh api repos/<owner>/<repo>/pulls/<n>/reviews --method POST --input <file>`.
+  3. If GitHub rejects an inline comment's line, move that comment into the body (prefixed with its file:line) and post once more; if it rejects the event because you are the author, post with `COMMENT`. Never post twice after a success.
+
+  Write posted.md: the event posted, the review URL or id gh returned, the comments posted inline and any moved to the body, and whether the worktree was removed.
+
+  Choose `posted` when gh returned the review, `blocked` with the reason otherwise.

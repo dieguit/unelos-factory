@@ -209,6 +209,8 @@ def main():
             except RuntimeError as e:
                 say(f"- `{node}`: {e}")
                 break
+            conversation.write(f"**assistant (final):** {RESULT_RE.sub('', text).strip()}\n\n")
+            conversation.flush()
             if not result or result.get("status") != "FINISHED":
                 say(f"- `{node}`: no FINISHED result after {MAX_TURNS} user turns: {result}")
                 break
@@ -225,7 +227,7 @@ def main():
             def lane(w):
                 mapped = models[w["model"]]["opencode"]
                 model = mapped["model"] + (f"#{mapped['effort']}" if mapped.get("effort") else "")
-                transcript = out / f"{step:02d}-{node}-{w['key']}.jsonl"
+                transcript = out / f"{step:02d}-{node.replace('/', '_')}-{w['key']}.jsonl"
                 say(f"- `{node}/{w['key']}` ({w['agent']}, {model}): starting → `{transcript.name}`")
                 text, _ = worker(f"{WORKER_HANDOFF}\n\n{prompts[w['key']]}", model, proj, transcript, env=worker_env)
                 return w, model, parse(text)

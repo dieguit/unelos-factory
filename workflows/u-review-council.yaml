@@ -1,5 +1,5 @@
 name: u-review-council
-description: "Review a high-risk change with a council: map the risk, three independent reviewers on different models in parallel, then a verifier confirms each finding and drops what it cannot show. Uses plan.md when available. Report only."
+description: "Review a high-risk change with a council: map the risk, two independent reviewers on different model families in parallel, then a verifier confirms each finding and drops what it cannot show. Uses plan.md when available. Report only."
 inputs: [plan.md]
 start: risk
 nodes:
@@ -16,7 +16,6 @@ nodes:
     tasks:
     - {task: u-review-change, agent: u-reviewer}
     - {task: u-review-change, agent: u-reviewer-b}
-    - {task: u-review-change, agent: u-reviewer-c}
     outputs: [findings.md]
     next: confirm
   confirm:

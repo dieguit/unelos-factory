@@ -22,8 +22,8 @@ The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstac
 
 ## What's inside
 
-- **13 workflows.** All can be started directly; the router chains them.
-- **23 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
+- **15 workflows.** All can be started directly; the router chains them.
+- **26 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
 - **8 agents.** Architect, builder, three reviewers (one per model family, for the council), verifier, and a UI builder and UI verifier with a browser.
 - **25 skills.** Method skills (`u-clarifying`, `u-planning`, `u-implementing`, `u-ui-building`, `u-ui-verifying`), principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-model-the-domain`, `u-minimize-reader-load`, ...) attached to the tasks where they always apply, and stack skills (`u-react`, `u-typescript`, `u-rust`, `u-tauri`) you attach per project. Unelos inlines every attached skill into the prompt, so each stays short.
 - **1 MCP.** Playwright, for the UI agents.
@@ -47,7 +47,7 @@ The pack is project-scoped: copy it into each project where you want it. Unelos 
    |---|---|---|
    | `smart` | architect, builder, UI builder | your strongest coding model |
    | `smart-2` | reviewer | a strong model from a *different* family than `smart`, so the review is independent |
-   | `smarter` | third council reviewer | a third family, for `u-review-council` |
+   | `smarter` | third reviewer of `u-review-3-council` | a third family |
    | `balanced` | verifier, UI verifier | a capable, cheaper model |
 
    `u-clarify` runs in your main session, on its model. A missing alias fails the harness build, so do this first.
@@ -80,6 +80,7 @@ Open a new session in your harness (reopen it if the agents don't show up) and s
 /unelos I'd like favorites in the contacts app
 /unelos how does the store merge items when it saves?
 /unelos review my uncommitted change
+/unelos review PR 57
 /unelos address the review comments on PR 42
 ```
 
@@ -100,7 +101,9 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 | `u-implement` | Build an agreed change. | Builds with tests, runs the project's own checks, then a different agent verifies on the real surface. Failures loop back to the build. | done, blocked, needs-design |
 | `u-ui-change` | The result is something users see. | `u-implement` for UI: house components, every state, keyboard and two widths, screenshots as proof, a verifier walking a checklist in a real browser, then your visual review. | done, blocked, needs-design |
 | `u-review` | You want a change reviewed. | A reviewer on a different model family, then a verifier confirms each finding and drops what it can't reproduce. Report only. | clean, findings |
-| `u-review-council` | The change is high risk. | Maps the risk, then three reviewers on three model families review in parallel, aiming at it; a verifier confirms each finding with a check, since agreement is not evidence. Report only. | clean, findings |
+| `u-review-council` | The change is high risk. | Maps the risk, then two reviewers on two model families (`smart`, `smart-2`) review in parallel, aiming at it; a verifier confirms each finding with a check (agreement is not evidence) and sets its level: blocker, major, minor, nit. Report only. | clean, findings |
+| `u-review-3-council` | You want a third opinion. | Same with a third reviewer on `smarter`. | clean, findings |
+| `u-review-pr` | Review someone's pull request on GitHub. | Reads the PR and its linked ticket, checks the PR out in a temporary worktree, runs `u-review-council` against the ticket's requirements, and shows a fixed-format report in your session: verdict, findings by level, requirements met, and the exact review it would post. On approval it posts one review: inline comments plus request changes (any blocker or major), comment (minor only) or approve (nits or nothing). | posted, not-posted |
 | `u-open-pr` | The work is ready to ship. | Drafts the PR, opens it on approval, watches CI and fixes code failures with up to 3 pushes. | green, not-green, not-opened |
 | `u-respond-to-review` | Reviewers left comments on your PR. | Judges each open comment against the code (fix, decline with evidence, or ask), then on approval pushes one commit, replies to every comment and watches CI. Never resolves threads. | green, not-green, replied, no-feedback |
 | `u-isolate` | You want the work apart from your checkout. | Creates a worktree on a new branch next to the repo, copies the agent setup, records a test baseline. You continue in a new session there. | isolated, not-isolated |
@@ -128,6 +131,8 @@ Your copy in `.unelos/` is yours to change. Run `unelos harness build` after edi
 - **Gates.** Each workflow owns the gates around its external effects. Remove one by routing its node straight to the next, or add one with a `type: human-gate` node.
 - **Browser.** For headless runs, add `--headless` to `mcps/playwright.yaml`; to reuse a logged-in profile, drop `--isolated`.
 - **CI fix budget.** The 3-push limit is in `tasks/u-fix-pr-ci` and `tasks/u-watch-pr-ci`; change both.
+- **Tickets.** `u-review-pr` follows every link in the PR body and reads GitHub issues with `gh`. For Linear, Jira or another tracker, say in `AGENTS.md` how to read a ticket ("read Linear tickets with the Linear MCP" or a CLI command) and give `u-architect` the MCP in `mcps:`.
+- **Review levels and actions.** The levels are defined in `tasks/u-review-change` and `tasks/u-confirm-findings`; the level-to-event mapping and the report template are in `tasks/u-write-pr-review`.
 - **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo. Name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
 - **Specialize.** For a stack or kind of change the generic workflow handles poorly, copy it (`u-ui-change` → `u-ui-change-mobile`), swap the agent or skills, and describe it so `u-route` picks it: it takes the most specific workflow that fits.
 

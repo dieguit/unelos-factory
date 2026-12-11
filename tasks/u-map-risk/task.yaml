@@ -2,7 +2,7 @@ description: "Map where a change is risky, for reviewers to aim at: what it touc
 skills:
 - u-blast-radius
 instructions: |
-  Read the request and plan.md if present (optional; never ask for it). Take the diff or range the request names, otherwise `git status` and the diff against HEAD including untracked files. Record the scope. Do not edit the project and do not review for findings yourself.
+  Read the request and plan.md if present (optional; never ask for it). Take the diff or range the request or plan.md names (a PR review names a worktree with the PR checked out and a base..head range: work there and copy both into Scope, with the ticket's requirements), otherwise `git status` and the diff against HEAD including untracked files. Record the scope. Do not edit the project and do not review for findings yourself.
 
   Write risk.md, short enough to read in a minute:
   - **Scope:** the diff or range, files changed, and what the change is meant to do.

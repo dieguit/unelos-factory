@@ -122,7 +122,9 @@ Prove it works. Claims are not evidence.
 Independent judgment of a change.
 
 - **W review**: one independent reviewer, then a verifier checks each finding and writes the final report without fixing anything. `drafted` · ps-review, sp requesting-code-review
-  - ↳ review-council: risk map, three reviewers on three model families in parallel aimed at it, verifier confirms each finding. `drafted` (workflow u-review-council) · ps-review
+  - ↳ review-council: risk map, two reviewers (smart, smart-2) in parallel aimed at it, verifier confirms each finding and sets its level (blocker, major, minor, nit). `drafted` (workflow u-review-council) · ps-review
+  - ↳ review-3-council: same with a third reviewer (smarter). `drafted` (workflow u-review-3-council)
+- **W review-pr**: GitHub PR: PR + linked ticket, temp worktree, u-review-council as a child, fixed-template report shown in session (verdict, findings by level, requirements, actions), gate, post one review (inline comments + request changes / comment / approve). `drafted` (workflow u-review-pr)
   - ↳ security-review: trust boundaries, authz, secrets (OWASP).
   - ↳ api-review: compatibility, contract.
   - ↳ perf-review

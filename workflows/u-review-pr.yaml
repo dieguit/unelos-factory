@@ -1,0 +1,42 @@
+name: u-review-pr
+description: "Review a GitHub pull request: read the PR and its ticket, check it out in a temporary worktree, review it with the two-reviewer council, show a concise report with findings by level and the review it would post, then post that review (inline comments plus approve, comment or request changes) once you approve. Ends posted or not-posted."
+start: prepare
+nodes:
+  prepare:
+    task: u-prepare-pr-review
+    agent: u-architect
+    execution: subagent
+    outputs: [pr-context.md]
+    next: {ready: council, blocked: not-posted}
+  council:
+    type: workflow
+    workflow: u-review-council
+    inputs: {plan.md: pr-context.md}
+    outputs: {review.md: review.md}
+    next: {clean: report, findings: report}
+  report:
+    task: u-write-pr-review
+    agent: u-architect
+    execution: main
+    inputs: [pr-context.md, review.md]
+    outputs: [pr-review.md]
+    next: gate
+  gate:
+    type: human-gate
+    description: Post the review in pr-review.md as shown (event and inline comments)? Approve to post it; reject with changes (drop or reword findings, change the event) to revise the report.
+    inputs: [pr-review.md]
+    next: {approved: post, rejected: report}
+  post:
+    task: u-post-pr-review
+    agent: u-builder
+    execution: subagent
+    inputs: [pr-context.md, pr-review.md]
+    outputs: [posted.md]
+    next: {posted: posted, blocked: post-gate}
+  post-gate:
+    type: human-gate
+    description: The review could not be posted (see posted.md). Reject after fixing the cause to try again; approve to stop without posting.
+    inputs: [posted.md]
+    next: {approved: not-posted, rejected: post}
+  posted: {type: end}
+  not-posted: {type: end}

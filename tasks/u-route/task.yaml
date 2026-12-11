@@ -7,7 +7,7 @@ instructions: |
   - Bug: u-diagnose, then the change workflow. A trivial bug with an obvious cause in triage.md may skip diagnose.
   - Feature, refactor: u-design only when there is a real choice of approach or high risk; u-plan only when the work is large; then the change workflow.
   - Change workflow: u-ui-change when the user sees the result in a UI, else u-implement. Pick the most specific workflow that fits.
-  - Review only: u-review; u-review-council when the change is high risk or the requester asks for a council or several reviewers. Add one of them after a change when risk is high.
+  - Review a GitHub pull request (a PR number or URL, someone else's PR): u-review-pr. Review local work only: u-review; u-review-council (two reviewers) when the change is high risk, u-review-3-council only when the requester asks for three reviewers. Add u-review or u-review-council after a change when risk is high.
   - Question about the code that needs tracing: u-explain (triage already answers the quick ones).
   - Pull request: end with u-open-pr only when the requester asks for one.
   - Review comments on an open PR: u-respond-to-review.

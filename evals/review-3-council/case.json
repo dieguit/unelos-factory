@@ -1,0 +1,6 @@
+{
+  "request": "Review the current todo CLI change with the council. It lists items alphabetically (case insensitive) and `done N` must mark the item displayed at position N. Report any findings; don't edit the project.",
+  "workflow": "u-review-3-council",
+  "project": "../todo-priorities/project",
+  "patch": "change.patch"
+}

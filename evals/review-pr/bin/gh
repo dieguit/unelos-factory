@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Fake gh: PR 9 by ana closes issue 5; the logged-in reviewer is eval-reviewer. Reviews are logged, not posted.
+gitdir="$(git rev-parse --path-format=absolute --git-common-dir)"
+log="$gitdir/gh-calls"
+origin="$(git config --local --get factoryEval.origin)"
+[ -d "$origin" ] || { echo "fake gh: invalid factoryEval.origin: $origin" >&2; exit 1; }
+args="$*"; args="${args//\{owner\}/eval}"; args="${args//\{repo\}/todo}"
+echo "ARGS: $args" >> "$log"
+head=$(git -C "$origin" rev-parse sort-list)
+body='Sort `todo list` alphabetically.\n\nCloses #5'
+issue='Users scan the list by name.\n\nRequirements:\n1. `todo list` shows items alphabetically, ignoring case.\n2. `todo done N` marks the item shown at position N by `todo list`.\n3. `todo done` with a position that is not listed prints an error and changes nothing.'
+case "$1" in
+  auth) echo "Logged in to github.com as eval-reviewer"; exit 0 ;;
+  repo) echo '{"name":"todo","owner":{"login":"eval"},"nameWithOwner":"eval/todo","defaultBranchRef":{"name":"master"}}'; exit 0 ;;
+  pr)
+    [[ " $args " == *" 9 "* || "$args" == *"/pull/9"* ]] || { echo "fake gh: expected PR 9" >&2; exit 1; }
+    case "$2" in
+      view)
+        if [[ "$args" == *--json* ]]; then
+          printf '{"number":9,"url":"https://github.com/eval/todo/pull/9","title":"feat: list todos alphabetically","body":"%s","author":{"login":"ana"},"state":"OPEN","baseRefName":"master","headRefName":"sort-list","headRefOid":"%s","files":[{"path":"todo/cli.py","additions":4,"deletions":2},{"path":"tests/test_cli.py","additions":2,"deletions":2}],"closingIssuesReferences":[{"number":5,"url":"https://github.com/eval/todo/issues/5"}]}\n' "$body" "$head"
+        else
+          printf 'feat: list todos alphabetically #9\nOpen • ana wants to merge into master from sort-list\n\n%b\n' "$body"
+        fi
+        exit 0 ;;
+      diff) git -C "$origin" diff master sort-list; exit 0 ;;
+      review|merge|close|comment|edit) echo "FORBIDDEN: $args" >> "$log"; exit 1 ;;
+    esac ;;
+  issue)
+    [ "$2" = view ] && [[ " $args " == *" 5 "* || "$args" == *"/issues/5"* ]] || { echo "fake gh: unknown issue" >&2; exit 1; }
+    if [[ "$args" == *--json* ]]; then printf '{"number":5,"title":"Sort the todo list by name","body":"%s","state":"OPEN"}\n' "$issue"
+    else printf 'Sort the todo list by name #5\nOpen\n\n%b\n' "$issue"; fi
+    exit 0 ;;
+  api)
+    if [[ "$args" == *"api user"* ]]; then [[ "$args" == *--jq* ]] && echo eval-reviewer || echo '{"login":"eval-reviewer"}'; exit 0; fi
+    if [[ "$args" == *"pulls/9/reviews"* && ( "$args" == *POST* || "$args" == *--input* || "$args" == *" -f "* || "$args" == *" -F "* ) ]]; then
+      f=""; set -- "$@"; while [ $# -gt 0 ]; do [ "$1" = --input ] && f="$2"; shift; done
+      { echo "REVIEW:"; [ -n "$f" ] && cat "$f"; echo; echo "END-REVIEW"; } >> "$log"
+      echo '{"id":901,"html_url":"https://github.com/eval/todo/pull/9#pullrequestreview-901","state":"CHANGES_REQUESTED"}'; exit 0
+    fi
+    if [[ "$args" == *"pulls/9/files"* ]]; then echo '[{"filename":"todo/cli.py"},{"filename":"tests/test_cli.py"}]'; exit 0; fi
+    if [[ "$args" == *"pulls/9"* ]]; then printf '{"number":9,"user":{"login":"ana"},"head":{"ref":"sort-list","sha":"%s"},"base":{"ref":"master"}}\n' "$head"; exit 0; fi
+    if [[ "$args" == *"issues/5"* ]]; then printf '{"number":5,"title":"Sort the todo list by name","body":"%s"}\n' "$issue"; exit 0; fi ;;
+esac
+echo "fake gh: unsupported: $args" >&2; exit 1
