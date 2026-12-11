@@ -1,71 +1,133 @@
-# Unelos factory
+# unelos-factory
 
-An opinionated workflow pack for [Unelos](https://github.com/dieguit/unelos-workflows): small, generic workflows for everyday software work, and a router that chains them to fit each request.
+An opinionated set of small, generic [Unelos](https://github.com/dieguit/unelos-workflows) workflows for everyday software work, and a router that chains them to fit each request.
 
-Start with `u-route` and describe what you need. It triages the request, proposes the smallest chain (for example `u-diagnose → u-implement → u-open-pr`), and starts it once you approve.
+- [Why](#why)
+- [What's inside](#whats-inside)
+- [Getting started](#getting-started)
+- [Running the workflows](#running-the-workflows)
+- [The workflows](#the-workflows)
+- [Personalization](#personalization)
+- [Evals](#evals)
+- [Limits](#limits)
+- [What's missing](#whats-missing)
 
-| Workflow | Does | Ends |
-|---|---|---|
-| `u-route` | Triage any request and hand off to the right chain | handoff, no-change |
-| `u-clarify` | Turn a vague request into an agreed `spec.md` with acceptance criteria through conversation (optional browser mockups); a fresh reader checks it before you approve | agreed |
-| `u-explain` | Answer a question about the code with references and evidence; read-only | answered |
-| `u-diagnose` | Reproduce a bug and find its root cause (`diagnosis.md`); fixes nothing | diagnosed, not-a-bug, cannot-reproduce |
-| `u-design` | Settle the approach in `design.md` | designed |
-| `u-plan` | Split large work into tasks that each end green; a fresh reader checks the plan | planned, trivial, needs-design |
-| `u-implement` | Build, run project checks, verify independently | done, blocked, needs-design |
-| `u-ui-change` | Same, for UI: house components, every state, real-browser proof with screenshots, visual review gate | done, blocked, needs-design |
-| `u-review` | Independent review, then confirm each finding | clean, findings |
-| `u-open-pr` | Draft the PR, open it on approval, watch CI, fix code failures (up to 3 pushes) | green, not-green, not-opened |
-| `u-respond-to-review` | Judge open review comments on evidence, then on approval fix, push, reply to each and watch CI | green, not-green, replied, no-feedback |
-| `u-isolate` | New git worktree and branch with a test baseline; continue in a new session there | isolated, not-isolated |
+## Why
 
-[CATALOG.md](CATALOG.md) has the full tree and what is still planned; [docs/unelos-authoring.md](docs/unelos-authoring.md) has the engine facts and rules the pack follows.
+unelos-pstack ports one playbook to one workflow, so a bug fix, a feature and a refactor each carry their own copy of "build, check, verify". The factory goes the other way: each workflow does one job (diagnose, design, plan, implement, review, open a PR), and a router composes them into the chain a request needs. A typo goes straight to `u-implement`; a vague feature goes through `u-clarify → u-design → u-plan → u-implement`; "fix this and open a PR" becomes `u-diagnose → u-implement → u-open-pr`.
 
-## Install
+Generic workflows can be refined without being forked: `u-ui-change` is `u-implement` for UI, with house components, every state, and proof in a real browser. The router picks the most specific workflow that fits; the generic one can always do the job.
 
-Unelos imports one workflow per folder, so install the pack by copying it into your project:
+The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstack) (write less, prove what you ship, someone else checks it) and [Superpowers](https://github.com/obra/superpowers) (clarify through conversation, plans a fresh reader can follow). Every workflow is tested end to end on real models before it lands, see [Evals](#evals).
 
-```sh
-cd your-project
-unelos init                      # once, if the project has no .unelos/
-for d in agents skills tasks workflows mcps; do
-  mkdir -p .unelos/$d && cp -r /path/to/unelos-factory/$d/. .unelos/$d/
-done
-unelos harness build             # generates the native agents and MCP config
+## What's inside
+
+- **12 workflows.** All can be started directly; the router chains them.
+- **22 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
+- **6 agents.** Architect, builder, reviewer, verifier, and a UI builder and UI verifier with a browser.
+- **13 skills.** Method skills (`u-clarifying`, `u-planning`, `u-implementing`, `u-ui-building`, `u-ui-verifying`) and short principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-prove-it`, ...). Each task and agent gets only the ones it uses; Unelos inlines them into the prompt, so they stay short.
+- **1 MCP.** Playwright, for the UI agents.
+
+Everything is prefixed with `u-` so it doesn't collide with your own definitions.
+
+Rules baked into the workflows:
+
+- The agent that verifies a change never wrote it, and it reruns the evidence instead of trusting a report. "Inconclusive" is not a pass: the workflow stops and asks you.
+- Every step writes its proof to a file in the run (`change.md`, `checks.md`, `verification.md`, with screenshots for UI), so the next step and you can read it.
+- Nothing touches the outside world without your approval: opening a PR, posting review replies. Nothing ever merges or force-pushes.
+- Every loop has an exit: five failed build rounds, three CI repair pushes, then it asks you.
+
+## Getting started
+
+The pack is project-scoped: copy it into each project where you want it. Unelos imports one workflow per folder, so copy the folders rather than importing.
+
+1. Map the model aliases, in the Unelos app (Model mappings) or `~/.config/unelos/models.json`:
+
+   | Alias | Used by | Pick |
+   |---|---|---|
+   | `smart` | architect, builder, UI builder | your strongest coding model |
+   | `smart-2` | reviewer | a strong model from a *different* family than `smart`, so the review is independent |
+   | `balanced` | verifier, UI verifier | a capable, cheaper model |
+
+   `u-clarify` runs in your main session, on its model. A missing alias fails the harness build, so do this first.
+
+1. Copy the pack into the project and build:
+
+   ```sh
+   cd your-project
+   unelos init                      # once, if the project has no .unelos/
+   for d in agents skills tasks workflows mcps; do
+     mkdir -p .unelos/$d && cp -r /path/to/unelos-factory/$d/. .unelos/$d/
+   done
+   unelos harness build             # generates the native agents and MCP config
+   ```
+
+1. Have the tools the workflows you use need:
+   - **Node + npx** for the Playwright MCP (`u-ui-change`).
+   - **`gh`**, logged in, for `u-open-pr` and `u-respond-to-review`.
+
+1. Optionally, [personalize it](#personalization). The agents already read your `AGENTS.md`, README and CI config to find how to build, test and run the project.
+
+To update, copy the folders again. That overwrites your edits to `u-*` files, so commit `.unelos/` first and reapply your changes from the diff.
+
+## Running the workflows
+
+Open a new session in your harness (reopen it if the agents don't show up) and start with the router:
+
+```
+/unelos todo done 0 marks the last item instead of failing, fix it and open a PR
+/unelos I'd like favorites in the contacts app
+/unelos how does the store merge items when it saves?
+/unelos review my uncommitted change
+/unelos address the review comments on PR 42
 ```
 
-Then open a new harness session and type `/unelos` (or `/unelos fix the login redirect bug`). Reopen the session if the agents don't show up.
+`u-route` triages the request (reads the code, reproduces a bug when it's quick, answers simple questions on the spot), proposes the smallest chain and why each step is there, and starts it when you approve. You can also start any workflow by name.
 
-### Requirements
+Gates are where you come in: agreeing a spec, a visual review of a UI change, opening a PR, posting review replies, or deciding what to do when a step is blocked. Rejecting sends your reason back to the step as feedback.
 
-- **Model aliases** (Unelos GUI → Model mappings, or `~/.config/unelos/models.json`). Agents use:
-  | Alias | Used by | Pick |
-  |---|---|---|
-  | `smart` | architect, builder, UI builder | your strongest coding model |
-  | `smart-2` | reviewer | a strong model from a *different* family than `smart`, so reviews are independent |
-  | `balanced` | verifier, UI verifier | a capable, cheaper model |
+## The workflows
 
-  `u-clarify` runs in your main session, on its model.
-- **Node + npx** for the Playwright MCP (`mcps/playwright.yaml`), used by `u-ui-change`. It runs an isolated browser profile, keeps its tool output in `/tmp/playwright-mcp` so nothing lands in your repo, and may write outside the project so screenshots go straight into run artifacts.
-- **`gh`**, authenticated, for `u-open-pr` and `u-respond-to-review`.
-- **Python 3** only for running the evals.
+| Workflow | When to use it | What it does | Ends |
+|---|---|---|---|
+| `u-route` | Any request; you don't need to know the rest. | Triages it, writes the chain as a handoff, starts it on approval. Answers quick questions itself. | handoff, no-change |
+| `u-clarify` | You know roughly what you want, not the details. | A conversation in your session: looks at the code first, plays back what it heard, asks one question at a time, and can show mockups in a browser tab. Writes `spec.md` with numbered acceptance criteria; a fresh agent reads it cold and the conversation settles what it finds open before you approve. | agreed |
+| `u-explain` | You want to understand some code. | Traces it with file:line references and runs it for evidence. Changes nothing. | answered |
+| `u-diagnose` | Something is broken. | Reproduces it, finds the root cause and the same fault elsewhere, writes `diagnosis.md` with the regression test to write. Fixes nothing. | diagnosed, not-a-bug, cannot-reproduce |
+| `u-design` | There's a real choice of approach, or high risk. | Settles the approach in `design.md`. | designed |
+| `u-plan` | The work is too large for one pass. | Splits it into tasks that each end green, with the proof for each; a fresh reader checks the plan before it's used. | planned, trivial, needs-design |
+| `u-implement` | Build an agreed change. | Builds with tests, runs the project's own checks, then a different agent verifies on the real surface. Failures loop back to the build. | done, blocked, needs-design |
+| `u-ui-change` | The result is something users see. | `u-implement` for UI: house components, every state, keyboard and two widths, screenshots as proof, a verifier walking a checklist in a real browser, then your visual review. | done, blocked, needs-design |
+| `u-review` | You want a change reviewed. | A reviewer on a different model family, then a verifier confirms each finding and drops what it can't reproduce. Report only. | clean, findings |
+| `u-open-pr` | The work is ready to ship. | Drafts the PR, opens it on approval, watches CI and fixes code failures with up to 3 pushes. | green, not-green, not-opened |
+| `u-respond-to-review` | Reviewers left comments on your PR. | Judges each open comment against the code (fix, decline with evidence, or ask), then on approval pushes one commit, replies to every comment and watches CI. Never resolves threads. | green, not-green, replied, no-feedback |
+| `u-isolate` | You want the work apart from your checkout. | Creates a worktree on a new branch next to the repo, copies the agent setup, records a test baseline. You continue in a new session there. | isolated, not-isolated |
+
+### How the pieces fit
+
+- Workflows hand files to each other by name: `spec.md`, `design.md`, `plan.md` and `diagnosis.md` flow into `u-implement`, and `change.md` and `verification.md` into `u-open-pr`. Every input is optional; a workflow started alone works from the request.
+- The builder carries the spec's acceptance criteria into `change.md` under "How to prove it", and the verifier checks each one.
+- `u-open-pr` and `u-respond-to-review` share the CI watch and repair tasks.
+- [CATALOG.md](CATALOG.md) has the full activity tree, what's built and what's planned. [docs/unelos-authoring.md](docs/unelos-authoring.md) has the engine facts and authoring rules the pack follows.
 
 ## Personalization
 
-The pack is a starting point; your copy in `.unelos/` is yours to change. Run `unelos harness build` after editing.
+You can give this section to an agent: "personalize unelos-factory for this project following its README".
 
-- **Project conventions go in your project, not the pack.** Agents read `AGENTS.md` (or the project's contributing docs) for how to run, test and check; put commands, style rules and "never touch X" there. This is the highest-value step.
-- **Add a domain skill.** Write `.unelos/skills/<name>/SKILL.md` (your API rules, design system notes, data conventions) and add it to an agent's `skills:` list. Skills are inlined into every prompt for that agent, so keep them short and always relevant.
-- **Override by name.** Edit a copied task or skill in place (for example, tighten `u-build` or loosen `u-review`). Keep ids the same so workflows keep resolving them; keep the `u-` prefix for pack items and use your own prefix for new ones.
-- **Gates.** Each workflow owns the gates around external effects (send, open PR, CI). Remove a gate by routing its node straight to the next one, or add one with a `type: human-gate` node.
+Your copy in `.unelos/` is yours to change. Run `unelos harness build` after editing. Keep ids, outcomes and routes as they are; other workflows and the router rely on them.
+
+- **Project conventions go in your project, not the pack.** Agents read `AGENTS.md` (or your contributing docs) for how to run, test and check. Put commands, style rules and "never touch X" there. This is the highest-value step.
+- **Add a domain skill.** Write `.unelos/skills/<name>/SKILL.md` (API rules, design-system notes, data conventions) and add it to an agent's `skills:`. Skills are inlined into every prompt for that agent, so keep them short and always relevant. Use your own prefix for new items.
+- **Tighten or loosen a step.** Edit the task in place, for example `tasks/u-build` or `tasks/u-review-change`.
+- **Gates.** Each workflow owns the gates around its external effects. Remove one by routing its node straight to the next, or add one with a `type: human-gate` node.
 - **Browser.** For headless runs, add `--headless` to `mcps/playwright.yaml`; to reuse a logged-in profile, drop `--isolated`.
 - **CI fix budget.** The 3-push limit is in `tasks/u-fix-pr-ci` and `tasks/u-watch-pr-ci`; change both.
-- **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo; name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
-- **Specialize.** For a stack or kind of change the generic workflow handles poorly, copy it (for example `u-ui-change` → `u-ui-change-mobile`), swap the agent or skills, and name it so `u-route` picks it ("pick the most specific workflow that fits").
+- **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo. Name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
+- **Specialize.** For a stack or kind of change the generic workflow handles poorly, copy it (`u-ui-change` → `u-ui-change-mobile`), swap the agent or skills, and describe it so `u-route` picks it: it takes the most specific workflow that fits.
 
 ## Evals
 
-Each workflow is tested end to end on real models in a throwaway project and home directory: `evals/<case>/` has a seed project, a request and an `accept.sh` that checks the result (files, tests, browser behavior, artifacts).
+Each workflow is tested end to end on real models in a throwaway project and Unelos home. `evals/<case>/` has a seed project, a request, and an `accept.sh` that checks the result on the real surface: files, tests, CLI or browser behavior, artifacts, and the trap the case is about.
 
 ```sh
 python3 evals/run.py evals/react-expenses                         # uses ~/.config/unelos/models.json
@@ -73,8 +135,29 @@ python3 evals/run.py evals/clarify-favorites --main-model openai/gpt-6.1-terra
 python3 -m unittest discover -s evals -p test_run.py             # the runner's own tests
 ```
 
-- `--models <file>` swaps the alias mapping (for example, every alias to a cheap model). `--main-model` sets the model for main-session steps, where a simulated user answers from the case's `"user"` script.
-- Gates are approved automatically; `"follow": true` starts the handoff of a finished `u-route` run as the next run.
+- `--models <file>` swaps the alias mapping for one run (for example, every alias to a cheap model). `--main-model` sets the model for main-session steps, where a simulated user answers from the case's `"user"` brief.
+- Gates are approved automatically. `"follow": true` starts the handoff of a finished `u-route` run as the next run, so one request is tested through the whole chain.
 - Results (transcripts, artifacts, diff, verdict) go to `evals/results/` (git-ignored).
-- `open-pr` and `respond-review` need `GIT_ALLOW_PROTOCOL=file`; it uses a local origin and a fake `gh` that runs the real tests as CI.
+- `open-pr` and `respond-review` need `GIT_ALLOW_PROTOCOL=file`; they use a local origin and a fake `gh` that runs the real tests as CI.
 - `react-expenses` installs its `node_modules` once per lockfile into `~/.cache/unelos-factory/`.
+
+## Limits
+
+- Loop limits, read-only roles and "never merge" are instructions to the agents. Unelos doesn't enforce them.
+- Unelos runs every step in the project folder, so `u-isolate` can't move a run into the worktree: you open a new session there.
+- An optional input that is missing is listed to the worker as "ask the coordinator", so a weaker model sometimes stops to ask for a `spec.md` it doesn't need. The tasks say not to; it still happens about one run in four on the review route.
+- Cheap models finish less of the UI checklist: the UI workflows pass on strong models and sometimes end `inconclusive` on small ones, which sends the decision to you.
+- Nothing runs on a schedule. A run only moves while a session drives it.
+
+## What's missing
+
+Planned, roughly in order (see [CATALOG.md](CATALOG.md)):
+
+- `add-tests`: cover an untested risk, each test proven by breaking the code.
+- `refactor-change`: a `u-implement` specialization that pins behavior first, migrates callers, then deletes the old code.
+- `release`: version, changelog, tag, publish.
+- `babysit-pr`: CI, conflicts and review rounds until a PR is merge-ready. Today it's `u-open-pr` plus `u-respond-to-review` per round.
+- Specializations: API and data changes, security and performance review, bug-report and epic triage.
+- `history`, `map-codebase`, `forensics`, `bake-off`, `prototype`, `encode-lesson`.
+
+The visual companion scripts in `skills/u-visual-companion/scripts` are adapted from Superpowers' brainstorming companion.
