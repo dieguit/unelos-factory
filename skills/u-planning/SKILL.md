@@ -31,7 +31,7 @@ A rule two flows must agree on (an order, a default, a mapping, a format) is pro
 # <Change> plan
 
 **Goal:** one sentence.
-**Approach:** two or three lines.
+**Approach:** two or three lines, for the person approving it before any work: how, the main trade-off, the risk.
 **Constraints:** project-wide rules from the request, spec or design, exact values verbatim, one line each.
 **Out of scope:** what this deliberately does not do.
 

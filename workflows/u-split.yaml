@@ -1,0 +1,27 @@
+name: u-split
+description: "Divide work too large for one reviewable change into mid-sized slices, each with its own workflow chain, dependencies and parallel group; on approval start the next ready slice as its own run, which ends back here to record the result and offer the next. Uses spec.md and design.md when available. Ends handoff, complete or paused."
+inputs: [spec.md, design.md, prior-slices.md, change.md, verification.md, diagnosis.md, review.md, pr.md]
+start: split
+nodes:
+  split:
+    task: u-write-slices
+    agent: u-architect
+    execution: subagent
+    inputs: [spec.md, design.md, prior-slices.md, change.md, verification.md, diagnosis.md, review.md, pr.md]
+    outputs: [slices.md]
+    next: {ready: approve, complete: complete, paused: paused}
+  approve:
+    type: human-gate
+    description: Review slices.md (and the last slice's diff, committing it first if slices do not land as PRs). Approve to start the slice under Next; reject with changes to revise the slices, or say stop to pause.
+    inputs: [slices.md]
+    next: {approved: start-slice, rejected: split}
+  start-slice:
+    task: u-start-slice
+    agent: u-architect
+    execution: subagent
+    inputs: [slices.md]
+    outputs: [handoff.yaml]
+    next: handoff
+  handoff: {type: end}
+  complete: {type: end}
+  paused: {type: end}

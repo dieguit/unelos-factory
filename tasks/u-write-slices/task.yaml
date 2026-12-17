@@ -1,0 +1,42 @@
+description: "Write or update slices.md: the slices a large change divides into, each with its chain, dependencies, parallel group and brief; after a slice runs, record its result and pick the next. Do not implement."
+skills:
+- u-slicing
+- u-blast-radius
+outcomes: [ready, complete, paused]
+instructions: |
+  Follow the u-slicing skill. Every input is optional; ignore any listed under "Missing inputs" and never ask for one: work from what you have and the request.
+
+  **First visit (no prior-slices.md):** read the request, spec.md, design.md and triage.md when present (triage.md comes as context from u-route), and the code. Cut the slices and write slices.md.
+
+  **After a slice (prior-slices.md present):** the request names the slice that just ran ("Slice S<n> of ..."). Start from prior-slices.md. Record that slice (Status and Proof) from this run's files (change.md, verification.md, diagnosis.md, review.md, pr.md, whichever exist) and from the project itself (`git status`, `git log`, the code): `done` when its acceptance criteria are met and verified, else `blocked` with the reason in one line. Slices may also land from other sessions (parallel worktrees): mark any slice whose criteria the code already meets as `done`. Then revise the remaining slices when what landed changes them (names, files, an approach), write full briefs for slices that just became ready, and pick the next. When the slice's changes are uncommitted and the slices do not land as pull requests, say so at the top of Next: the person commits them before approving, so each slice's diff reviews on its own.
+
+  **Gate feedback:** revise slices.md from it. When it asks to stop or pause, choose `paused`.
+
+  Write slices.md:
+
+  ```markdown
+  # <Change> slices
+
+  **Goal:** one sentence.
+  **Landing:** a pull request per slice (only when the requester asked for pull requests), else the person reviews and commits each slice's diff at the gate.
+  **Shared decisions:** decisions every slice follows (from spec, design or your reading), exact values, one line each.
+  **Out of scope:** what this deliberately does not do.
+
+  **Order:** the dependency graph in one line, `∥` for parallel, e.g. `S1 → (S2 ∥ S3) → S4`.
+
+  ## S1: <deliverable>
+  - **Status:** todo | done | blocked: <reason> | skipped: <reason>
+  - **Approach:** for the person approving it: what changes and how, the risk, in two or three lines.
+  - **Chain:** workflows in order, e.g. `u-implement → u-review-council`.
+  - **Depends on:** none | S<n>, and what it uses from it.
+  - **Parallel with:** S<n>, and the files that keep them apart | none.
+  - **Size:** about how many lines, which areas; why it is one review.
+  - **Acceptance:** numbered criteria, checkable on the real surface.
+  - **Brief:** the self-contained request for this slice's run (full for ready slices; "when ready" for later ones).
+  - **Proof:** after it runs, for the person reviewing it: the verdict, each key acceptance criterion with its one piece of evidence (command and result, screenshot path, PR link), the commit or PR. A few lines; the detail stays in verification.md.
+
+  ## Next
+  The slice the gate starts and why (its dependencies are done; among ready slices, the one that unblocks most). Other ready slices that can run in parallel now, each in its own worktree session: start one there with `/unelos` and that slice's brief.
+  ```
+
+  Choose `ready` when a slice is picked for Next, `complete` when every slice is done or skipped (Next then says so), `paused` when the person asked to stop or every remaining slice is blocked (Next says what unblocks it). Update slices.md in place on re-entry.

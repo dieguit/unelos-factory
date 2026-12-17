@@ -1,0 +1,8 @@
+name: stub-s2
+request: |
+  Slice S2 of stub: do the next thing.
+steps:
+  - workflow: u-split
+    inputs: {prior-slices.md: u-split/slices.md}
+    on: {handoff: next, complete: next, paused: next}
+context: [u-split/slices.md]

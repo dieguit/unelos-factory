@@ -1,0 +1,12 @@
+{"request": "Stub epic", "workflow": "u-split", "project": "../todo-priorities/project", "follow": true,
+ "stubs": {
+  "split": {"outcome": "ready", "files": {"slices.md": "slices.md"}},
+  "start-slice": {"outcome": null, "files": {"handoff.yaml": "handoff.yaml"}},
+  "u-implement/build": {"outcome": "done", "files": {"u-implement/change.md": "change.md"}},
+  "u-implement/checks": {"outcome": "pass", "files": {"u-implement/checks.md": "checks.md"}},
+  "u-implement/verify": {"outcome": "pass", "files": {"u-implement/verification.md": "verification.md"}},
+  "u-split/split": [
+    {"outcome": "ready", "files": {"u-split/slices.md": "slices.md"}},
+    {"outcome": "complete", "files": {"u-split/slices.md": "slices.md"}}],
+  "u-split/start-slice": {"outcome": null, "files": {"u-split/handoff.yaml": "handoff-2.yaml"}}
+ }}

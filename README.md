@@ -14,7 +14,7 @@ An opinionated set of small, generic [Unelos](https://github.com/dieguit/unelos-
 
 ## Why
 
-unelos-pstack ports one playbook to one workflow, so a bug fix, a feature and a refactor each carry their own copy of "build, check, verify". The factory goes the other way: each workflow does one job (diagnose, design, plan, implement, review, open a PR), and a router composes them into the chain a request needs. A typo goes straight to `u-implement`; a vague feature goes through `u-clarify → u-design → u-plan → u-implement`; "fix this and open a PR" becomes `u-diagnose → u-implement → u-open-pr`.
+unelos-pstack ports one playbook to one workflow, so a bug fix, a feature and a refactor each carry their own copy of "build, check, verify". The factory goes the other way: each workflow does one job (diagnose, design, plan, implement, review, open a PR), and a router composes them into the chain a request needs. A typo goes straight to `u-implement`; a vague feature goes through `u-clarify → u-design → u-plan → u-implement`; "fix this and open a PR" becomes `u-diagnose → u-implement → u-open-pr`; work too big for one review goes to `u-split`, which cuts it into slices and runs each slice's own chain.
 
 Generic workflows can be refined without being forked: `u-ui-change` is `u-implement` for UI, with house components, every state, and proof in a real browser. The router picks the most specific workflow that fits; the generic one can always do the job.
 
@@ -22,10 +22,10 @@ The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstac
 
 ## What's inside
 
-- **15 workflows.** All can be started directly; the router chains them.
-- **26 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
+- **16 workflows.** All can be started directly; the router chains them.
+- **28 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
 - **8 agents.** Architect, builder, three reviewers (one per model family, for the council), verifier, and a UI builder and UI verifier with a browser.
-- **25 skills.** Method skills (`u-clarifying`, `u-planning`, `u-implementing`, `u-ui-building`, `u-ui-verifying`), principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-model-the-domain`, `u-minimize-reader-load`, ...) attached to the tasks where they always apply, and stack skills (`u-react`, `u-typescript`, `u-rust`, `u-tauri`) you attach per project. Unelos inlines every attached skill into the prompt, so each stays short.
+- **26 skills.** Method skills (`u-clarifying`, `u-planning`, `u-slicing`, `u-implementing`, `u-ui-building`, `u-ui-verifying`), principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-model-the-domain`, `u-minimize-reader-load`, ...) attached to the tasks where they always apply, and stack skills (`u-react`, `u-typescript`, `u-rust`, `u-tauri`) you attach per project. Unelos inlines every attached skill into the prompt, so each stays short.
 - **1 MCP.** Playwright, for the UI agents.
 
 Everything is prefixed with `u-` so it doesn't collide with your own definitions.
@@ -97,6 +97,7 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 | `u-explain` | You want to understand some code. | Traces it with file:line references and runs it for evidence. Changes nothing. | answered |
 | `u-diagnose` | Something is broken. | Reproduces it, finds the root cause and the same fault elsewhere, writes `diagnosis.md` with the regression test to write. Fixes nothing. | diagnosed, not-a-bug, cannot-reproduce |
 | `u-design` | There's a real choice of approach, or high risk. | Settles the approach in `design.md`. | designed |
+| `u-split` | The work is too big for one review (several landable parts). | Cuts it into mid-sized slices (one concern each, ~150–600 lines, landing green), picks each slice's chain, its dependencies and what can run in parallel. Each slice has an Approach to approve before work, a Brief and Acceptance for the builder and AI reviewers, and a Proof filled after it runs. On approval it starts the next slice as `<chain> → u-split`, so each slice comes back to record its proof and offer the next. Parallel slices: start them in other worktree sessions; u-split marks them done from the code. | handoff, complete, paused |
 | `u-plan` | The work is too large for one pass. | Splits it into tasks that each end green, with the proof for each; a fresh reader checks the plan before it's used. | planned, trivial, needs-design |
 | `u-implement` | Build an agreed change. | Builds with tests, runs the project's own checks, then a different agent verifies on the real surface. Failures loop back to the build. | done, blocked, needs-design |
 | `u-ui-change` | The result is something users see. | `u-implement` for UI: house components, every state, keyboard and two widths, screenshots as proof, a verifier walking a checklist in a real browser, then your visual review. | done, blocked, needs-design |
@@ -113,6 +114,7 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 - Workflows hand files to each other by name: `spec.md`, `design.md`, `plan.md` and `diagnosis.md` flow into `u-implement`, and `change.md` and `verification.md` into `u-open-pr`. Every input is optional; a workflow started alone works from the request.
 - The builder carries the spec's acceptance criteria into `change.md` under "How to prove it", and the verifier checks each one.
 - `u-open-pr` and `u-respond-to-review` share the CI watch and repair tasks.
+- Three readers, kept apart: `design.md` and `plan.md` open with a short Approach for the person approving before work, then the detail builders and AI reviewers use; `verification.md` opens with a short Proof for the person checking the work was done, then the evidence table. `slices.md` carries all three per slice.
 - [CATALOG.md](CATALOG.md) has the full activity tree, what's built and what's planned. [docs/unelos-authoring.md](docs/unelos-authoring.md) has the engine facts and authoring rules the pack follows.
 
 ## Personalization
@@ -133,10 +135,28 @@ Your copy in `.unelos/` is yours to change. Run `unelos harness build` after edi
 - **CI fix budget.** The 3-push limit is in `tasks/u-fix-pr-ci` and `tasks/u-watch-pr-ci`; change both.
 - **Tickets.** `u-review-pr` follows every link in the PR body and reads GitHub issues with `gh`. For Linear, Jira or another tracker, say in `AGENTS.md` how to read a ticket ("read Linear tickets with the Linear MCP" or a CLI command) and give `u-architect` the MCP in `mcps:`.
 - **Review levels and actions.** The levels are defined in `tasks/u-review-change` and `tasks/u-confirm-findings`; the level-to-event mapping and the report template are in `tasks/u-write-pr-review`.
+- **Track slices outside the run.** `slices.md` lives in the run. To keep it where your team works, say in `AGENTS.md` where and how, and give `u-architect` the MCP when it needs one: "Track u-split slices in Linear: one issue per slice under the epic, with the Linear MCP", "in Jira project APP with the `jira` CLI", "in Notion database Roadmap", or "as markdown files in `~/vault/projects/<project>/` (Obsidian)". `u-start-slice` publishes right after you approve each slice (Approach as the summary, Brief and Acceptance as the detail), updates status and Proof as slices land, and never deletes items. For plans and designs, add the same kind of line to `tasks/u-write-plan` or `tasks/u-write-design` (they run before any gate, so prefer a draft or a local file).
+- **Slice size.** The range and the cutting rules are in `skills/u-slicing`; widen them for a team that reviews bigger PRs.
 - **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo. Name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
 - **Specialize.** For a stack or kind of change the generic workflow handles poorly, copy it (`u-ui-change` → `u-ui-change-mobile`), swap the agent or skills, and describe it so `u-route` picks it: it takes the most specific workflow that fits.
 
 ## Evals
+
+For decision quality without implementation, run `python3 evals/decision.py luna`
+(`haiku` and `sonnet` also available). Add `--case c04` to limit the run;
+repeat the flag for more cases. Each case uses a fresh copy of the todo project.
+This probes a shared policy prompt, not native workflow routing. It checks
+the next action and approval requirement separately, verifies an exact source
+quote, and compares project files before and after. Inspect `scores.jsonl`
+for reasoning quality; a matching quote alone cannot establish it.
+
+For execution comparisons, run `python3 evals/architecture.py haiku collapsed c01`.
+Modes: `split` (separate intake), `collapsed` (installed pack's structure),
+`skill` (method in one prompt without the engine). Use `c01` and `invoice-export`
+for implementation, `c05` and `c08` for approval probes. No approvals are
+simulated. Exit 2 means no edit was observed but the stop needs manual
+inspection; check the final numbered text file. Requires PyYAML and the
+`unelos-icm` example (`--pack`, default `../unelos-app/examples/icm`).
 
 Each workflow is tested end to end on real models in a throwaway project and Unelos home. `evals/<case>/` has a seed project, a request, and an `accept.sh` that checks the result on the real surface: files, tests, CLI or browser behavior, artifacts, and the trap the case is about.
 
@@ -158,6 +178,7 @@ python3 -m unittest discover -s evals -p test_run.py             # the runner's 
 - Unelos runs every step in the project folder, so `u-isolate` can't move a run into the worktree: you open a new session there.
 - An optional input that is missing is listed to the worker as "ask the coordinator", so a weaker model sometimes stops to ask for a `spec.md` it doesn't need. The tasks say not to; it still happens about one run in four on the review route.
 - Cheap models finish less of the UI checklist: the UI workflows pass on strong models and sometimes end `inconclusive` on small ones, which sends the decision to you.
+- `u-split` runs slices one at a time in a session; parallel slices need another session in another worktree, started by hand. The last slice's Proof stays in `slices.md` (the tracker is synced when a slice starts).
 - Nothing runs on a schedule. A run only moves while a session drives it.
 
 ## What's missing
@@ -168,7 +189,7 @@ Planned, roughly in order (see [CATALOG.md](CATALOG.md)):
 - `refactor-change`: a `u-implement` specialization that pins behavior first, migrates callers, then deletes the old code.
 - `release`: version, changelog, tag, publish.
 - `babysit-pr`: CI, conflicts and review rounds until a PR is merge-ready. Today it's `u-open-pr` plus `u-respond-to-review` per round.
-- Specializations: API and data changes, security and performance review, bug-report and epic triage.
+- Specializations: API and data changes, security and performance review, bug-report triage.
 - `history`, `map-codebase`, `forensics`, `bake-off`, `prototype`, `encode-lesson`.
 
 The visual companion scripts in `skills/u-visual-companion/scripts` are adapted from Superpowers' brainstorming companion.

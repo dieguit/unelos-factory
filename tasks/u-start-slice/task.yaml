@@ -1,0 +1,15 @@
+description: "Write handoff.yaml that starts the slice named under Next in slices.md as its own run, ending back in u-split to record it and offer the next; sync the slices to the project's tracker when it has one."
+instructions: |
+  Read slices.md and the slice under Next. Read each workflow in its Chain (`.unelos/workflows/<name>.yaml` or `~/.config/unelos/workflows/<name>.yaml` for `global/<name>`; file search tools skip these hidden directories) for its end nodes. Never edit project files.
+
+  Write handoff.yaml:
+  - `name`: `<short change name>-s<n>`.
+  - `request`: a block scalar (`request: |`), first line `Slice S<n> of <change>: <deliverable>`, then the slice's brief, Shared decisions and Acceptance verbatim from slices.md. Workers of that run see only this.
+  - `steps`: the slice's chain, then u-split last:
+    - each chain step: `{workflow: <name>, on: {...}}` mapping every end node: ends that mean the step succeeded to `next`, the rest to `u-split`, so a stuck slice still comes back to be recorded.
+    - the last step: `{workflow: u-split, inputs: {prior-slices.md: <S>}, on: {handoff: next, complete: next, paused: next}}`.
+  - `context: [<S>]`.
+
+  Tracker: only when the project's AGENTS.md says where slices are tracked (Jira, Linear, Notion, a shared markdown folder such as an Obsidian vault) and how to reach it. The person just approved, so publish there: on the first start, one item per slice (Approach as the summary, Acceptance and Brief as the detail, dependencies as links), unless they exist already; on every start, update each item whose Status or Proof changed since the last start, and mark this slice in progress. Never delete items. If the tracker cannot be reached, say so in your result and still write handoff.yaml.
+
+  `<S>` is the exact name slices.md has in your Inputs list (`slices.md`, or `u-split/slices.md` when this ran as a chain step). Use it unchanged in both places.

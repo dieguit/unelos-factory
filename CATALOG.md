@@ -31,7 +31,7 @@ Turn an incoming request into something actionable.
   - T classify: class, size, risk, verdict.
   - T check-duplicates: open issues/PRs, recent history.
   - ↳ triage-bug-report: adds quick repro attempt.
-  - ↳ triage-epic: splits into slices.
+  - epic size: routes to u-split instead of plan (see 6. Plan).
 - **W clarify**: turn a vague idea into an agreed spec.md through a conversation (main session): look first, play back, one question at a time, ask what would make it a failure; spec marks the user's decisions vs proposals; `agree` gate. `drafted` (workflow u-clarify, task u-clarify, skills u-clarifying/u-visual-companion) · sp brainstorming
   - optional visual companion: browser mockups when the look is the user's to decide (superpowers companion server, vendored in u-visual-companion).
 
@@ -84,7 +84,9 @@ Choose the shape of the change.
 Order the work into verifiable units.
 
 - **W plan**: ordered tasks, each with its proof; cold-read by a fresh agent. `drafted` (design/plan.md) · ps-plan, sp writing-plans
-  - phased multi-PR work is handled inside plan (phases in plan.md); no plan-epic / plan-tasks specializations for now.
+  - phased work that still reviews as one change stays inside plan (phases in plan.md).
+- **W split**: work too big for one review → mid-sized slices (one concern, ~150–600 lines, lands green), each with its own chain, dependencies and parallel group; per slice an Approach (human, before), Brief and Acceptance (builder, AI review) and Proof (human, after). Gate, then hands off the next slice as `chain → u-split`, which records the slice and offers the next. Syncs slices to the tracker AGENTS.md names. `drafted` (workflow u-split, tasks u-write-slices/u-start-slice, skill u-slicing) · new
+  - parallel slices run in other worktree sessions by hand; u-split marks them done from the code.
 
 ### 7. Change
 
@@ -176,6 +178,6 @@ Production operations, incidents, monitoring, product discovery.
 
 Unelos inlines every attached skill into the prompt, so a skill is attached only where its situation always applies.
 
-- **Method** (one per kind of step): u-clarifying, u-planning, u-implementing, u-ui-building, u-ui-verifying, u-visual-companion; conduct u-worker.
+- **Method** (one per kind of step): u-clarifying, u-planning, u-slicing, u-implementing, u-ui-building, u-ui-verifying, u-visual-companion; conduct u-worker.
 - **Principles**, by attachment: build u-boundary-and-types, u-blast-radius, u-fix-root-causes, u-build-the-lever · design u-smallest-change, u-model-the-domain, u-idempotent-operations, u-separate-shared-state · review u-minimize-reader-load, u-no-comments · clarify and UI builder u-experience-first · PR and explain u-technical-writing · root cause u-attack-the-premise · verifiers u-prove-it.
 - **Stack** (attached per project to the role agents; workflows unchanged): u-react and u-typescript on u-ui-builder by default; u-rust, u-tauri, u-typescript for u-builder and reviewers via personalization. Todo: OWASP checklist for security-review, SQL/migrations for data-change.

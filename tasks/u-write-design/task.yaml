@@ -12,6 +12,7 @@ instructions: |
   Choose the smallest approach that satisfies the requirements. Settle delegated decisions yourself; state any assumptions. Return NEEDS_CONTEXT with one question only if a blocking product or requirements decision cannot be inferred and was not delegated.
 
   Write design.md for a planner who has not seen this discussion:
+  - Approach: first, for the person approving it before any work: the chosen approach, the main trade-off and the risk, in three lines at most. The sections below are the detail for builders and AI reviewers.
   - Decision: the chosen approach, where it fits in the project, and why it wins over any viable alternative that matters.
   - Interfaces and invariants: concrete contracts at affected boundaries and the rules those contracts must preserve. For persistence changes that risk data integrity, define what remains valid if a write fails or is interrupted, and how retry or recovery behaves.
   - Affected behavior: existing flows that depend on what changes, and what stays the same or changes deliberately.

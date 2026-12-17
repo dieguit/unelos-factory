@@ -9,7 +9,7 @@ instructions: |
 
   Write triage.md:
   - first line: the verdict in one sentence.
-  - **Class:** bug | feature | ui | refactor | review (judge an existing change, change nothing) | question | other. **Size:** trivial | small | large. **Risk:** low | high (auth, money, data, migrations, public APIs, concurrency).
+  - **Class:** bug | feature | ui | refactor | review (judge an existing change, change nothing) | question | other. **Size:** trivial | small | large (one reviewable change, several tasks) | epic (too big for one review: several independently landable parts, e.g. separate behaviors, a migration plus features, backend plus UI each of real size). **Risk:** low | high (auth, money, data, migrations, public APIs, concurrency).
   - **Clear enough to act on?** For what was asked (a change, a fix, a review, an answer): yes, or what only the requester can answer before that can be done. Test: would two capable builders, given only the request and the project, build roughly the same thing? If they would build materially different things, it is not clear; name the choices that split them. A builder picking a minimum scope for the requester does not make it clear. A review judges the change as it is; open questions about its intent are findings for the review, not blockers.
   - **Evidence:** observed facts with file:line or command output.
   - **Answer:** for a question, already-fixed or not-this-project request, the answer itself with references.

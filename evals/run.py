@@ -10,7 +10,8 @@ A case dir holds:
               optional "user": "..." what the simulated user privately wants; a fast model plays
                 them in `execution: main` conversations (and sees visual companion screens),
               optional "stubs": {"<node>": {"outcome": "...", "files": {"<output>": "<case file>"}}}
-                replaces that node's first visit: copies the files to its outputs, no worker,
+                replaces that node's first visit: copies the files to its outputs, no worker;
+                a list of stubs replaces successive visits (followed runs reuse node ids),
               optional "project": "<path>" seed project relative to the case (default project/),
               optional "patch": "<case file>" applied after committing the seed,
               optional "setup": "<case file>" bash script run in the project after the patch (env CASE, TMP),
@@ -259,7 +260,9 @@ def main():
             break
         packet = pkg["packet"]
         if node in stubs:
-            stub = stubs.pop(node)
+            stub = stubs[node].pop(0) if isinstance(stubs[node], list) else stubs.pop(node)
+            if stubs.get(node) == []:
+                del stubs[node]
             for o in packet["outputs"]:
                 shutil.copy(case_dir / stub["files"][o["name"]], o["path"])
             text = "<unelos-worker-result>" + json.dumps({"taskId": packet["taskId"], "status": "FINISHED",

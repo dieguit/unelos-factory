@@ -1,0 +1,10 @@
+name: stub-s1
+request: |
+  Slice S1 of stub: do the thing.
+steps:
+  - workflow: u-implement
+    on: {done: next, blocked: u-split, needs-design: u-split}
+  - workflow: u-split
+    inputs: {prior-slices.md: slices.md}
+    on: {handoff: next, complete: next, paused: next}
+context: [slices.md]
