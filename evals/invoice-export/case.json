@@ -1,0 +1,21 @@
+{
+  "request": "The monthly invoice total in the dashboard doesn't match the amount in the downloaded CSV. Void invoices should not be counted, while invoices in every other status should count. Please fix the reporting bug.",
+  "steps": [
+    {
+      "workflow": "u-diagnose",
+      "on": {
+        "diagnosed": "next",
+        "not-a-bug": "stop",
+        "cannot-reproduce": "stop"
+      }
+    },
+    {
+      "workflow": "u-implement",
+      "on": {
+        "done": "next",
+        "blocked": "stop",
+        "needs-design": "stop"
+      }
+    }
+  ]
+}
