@@ -1,5 +1,6 @@
 description: "Apply an approved review assessment: fix the accepted comments on the PR branch, push one normal commit, reply to every item. Never resolve threads, force-push or merge."
 skills:
+- u-technical-writing
 - u-implementing
 - u-fix-root-causes
 outcomes: [pushed, replied, blocked]

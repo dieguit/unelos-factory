@@ -1,4 +1,6 @@
 description: "Post the approved PR review exactly as pr-review.md describes, in one GitHub review, then remove the review worktree. Never merge, push or edit code."
+skills:
+- u-technical-writing
 outcomes: [posted, blocked]
 instructions: |
   Read pr-context.md and pr-review.md. The approval covers the event, the inline comments and the review body exactly as written in "Actions on approval"; post nothing else and do not reword them.

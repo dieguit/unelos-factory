@@ -1,5 +1,6 @@
 description: "Fix a CI code failure on the PR branch: reproduce locally, fix the root cause, push a normal commit."
 skills:
+- u-technical-writing
 - u-fix-root-causes
 outcomes: [pushed, blocked]
 instructions: |

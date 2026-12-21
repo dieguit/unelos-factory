@@ -1,0 +1,29 @@
+name: u-regrets
+description: "Play out up to three design options independently with cited data and deterministic models, then compare concrete regrets. Accepts optional design.md/spec.md."
+inputs: [design.md, spec.md]
+start: frame
+nodes:
+  frame:
+    task: u-frame-regrets
+    agent: u-architect
+    execution: subagent
+    inputs: [design.md, spec.md]
+    outputs: [frame.md]
+    next: simulate
+  simulate:
+    type: parallel
+    inputs: [frame.md]
+    tasks:
+    - {task: u-simulate-regret, agent: u-reviewer}
+    - {task: u-simulate-regret, agent: u-reviewer}
+    - {task: u-simulate-regret, agent: u-reviewer}
+    outputs: [simulations.md]
+    next: compare
+  compare:
+    task: u-compare-regrets
+    agent: u-architect
+    execution: subagent
+    inputs: [frame.md, simulations.md]
+    outputs: [regrets.md]
+    next: compared
+  compared: {type: end}

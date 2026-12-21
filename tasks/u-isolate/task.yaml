@@ -1,4 +1,6 @@
 description: "Create a git worktree on a new branch for the request, set it up, and record a baseline of the project's tests there. Never touch the current checkout."
+skills:
+- u-technical-writing
 outcomes: [ready, baseline-failing, blocked]
 instructions: |
   Isolate the request's work in a new worktree, so the current checkout stays as it is.

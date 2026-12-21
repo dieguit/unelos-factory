@@ -315,6 +315,8 @@ def main():
 
     for i, r in enumerate(runs_seen):
         runs = home / ".config/unelos/runs" / r
+        if not runs.is_dir():
+            runs = proj / ".unelos/runs" / r
         if runs.exists():
             shutil.copytree(runs, out / ("artifacts" if i == 0 else f"artifacts-{r}"), ignore=shutil.ignore_patterns("state.json"))
     (out / "diff.patch").write_text(git(proj, "diff"))
@@ -336,9 +338,30 @@ def main():
             subprocess.run(["bash", str(script), d], capture_output=True)
             say(f"- visual companion {d} was left running; stopped it")
     say(f"\nVerdict: **{verdict}**  (results: {out})")
+    try:
+        write_readability_report(out)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        say(f"Readability report unavailable: {e}")
     if not args.keep:
         shutil.rmtree(tmp)
     sys.exit(0 if verdict == "pass" else 1)
+
+
+def write_readability_report(out):
+    """Record checker findings without affecting the eval verdict."""
+    checker = FACTORY / "skills/u-technical-writing/scripts/check.py"
+    markdown = sorted(path.relative_to(out) for path in out.glob("artifacts*/**/*.md") if path.is_file())
+    result = subprocess.run([sys.executable, str(checker), *map(str, markdown)], cwd=out,
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=30)
+    findings = result.stdout.splitlines()
+    report = ["# Readability report", "", f"Markdown artifacts submitted: {len(markdown)}. "
+              f"Findings: {len(findings)}. Review findings before editing."]
+    if result.returncode not in (0, 1):
+        report += [f"Checker exited {result.returncode}; results may be incomplete.", "",
+                   *(f"    {line}" for line in result.stderr.splitlines())]
+    if findings:
+        report += ["", *(f"    {line}" for line in findings)]
+    (out / "readability.md").write_text("\n".join(report) + "\n")
 
 
 def git(cwd, *argv):

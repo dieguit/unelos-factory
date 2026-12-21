@@ -1,4 +1,6 @@
 description: "Independently check candidate findings and publish the final review."
+skills:
+- u-technical-writing
 outcomes: [clean, findings]
 instructions: |
   Read the request, findings.md (with several reviewers it indexes their reports: read every report it names), and risk.md and plan.md if present. If plan.md is missing, proceed without asking for it. Check every candidate against the scoped diff and surrounding source yourself. Use source evidence when it establishes the claim (e.g. two owners for the same domain rule); otherwise rerun a focused reproduction where feasible. Distinguish a refuted claim from one you could not verify. Set each confirmed finding's level yourself from what your check showed, using the reviewers' scale (blocker, major, minor, nit); reviewers' levels are suggestions. Merge duplicates by root cause, noting which reviewers raised each; agreement between reviewers is not evidence, a check is. Do not edit the project or fix findings; use scratch space outside it if needed.
@@ -7,5 +9,7 @@ instructions: |
   - `## Scope`: diff or range reviewed and limits.
   - `## Confirmed findings`: grouped under `### Blocker`, `### Major`, `### Minor`, `### Nit` (omit empty levels), each with file:line, impact, actionable correction, and evidence you checked. For commands, include exit status and relevant output. If empty, write "No confirmed findings."
   - `## Unconfirmed claims`: each refuted or unverified claim, marked as such, with the reason. If empty, write "None."
+
+  With change.md (implementation review only), label each confirmed finding `Clear-cut` if there is one evident correct fix, or `Judgment call` if several fixes are reasonable or a scope/interface decision is needed. Give a recommendation and why for each judgment call. Write `Review round: 2` if change.md records `Review round: 1`; otherwise write `Review round: 1`. Use change.md even if review.md already exists: a human rejection resets the round there. Replace old findings in review.md. The implementation workflows allow two rounds by instruction, not by an engine limit.
 
   Choose `findings` if at least one finding is confirmed, otherwise `clean`. `clean` means no confirmed findings, not that unverified claims passed.

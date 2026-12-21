@@ -1,0 +1,14 @@
+name: u-walkthrough
+description: "Write a Neovim walkthrough for any change: requested range, uncommitted changes, then branch vs main/master. Ends written or empty."
+inputs: [change.md]
+start: walkthrough
+nodes:
+  walkthrough:
+    task: u-write-walkthrough
+    agent: u-architect
+    execution: subagent
+    inputs: [change.md]
+    outputs: [walkthrough.md, walkthrough.qf]
+    next: {written: written, empty: empty}
+  written: {type: end}
+  empty: {type: end}

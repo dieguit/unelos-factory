@@ -1,4 +1,6 @@
 description: "Publish the approved PR draft as it is: branch, commit, push, gh pr create. Never edit code, merge or force-push."
+skills:
+- u-technical-writing
 outcomes: [opened, blocked]
 instructions: |
   Publish only. The approval covers the listed files as they stand and the drafted text; do not edit project files, run checks, fix anything or reword the draft. CI failures are handled after the PR opens.
@@ -6,7 +8,7 @@ instructions: |
   Read pr-draft.md. Block if Branch, Base, Files, Commit message, Title or the body after `## Body` is missing, or if `gh auth status` fails.
 
   1. Copy the body (everything after the `## Body` line) to a `mktemp` file outside the project with `tail`; never retype it. Check it is not empty.
-  2. Create the branch from HEAD, `git add` the listed paths by name (never `-A` or `.`), and commit only them: `git commit -m <message> -- <paths>`. Leave every other change in the working tree alone.
+  2. Create the branch from HEAD, `git add` the listed paths by name (never `-A` or `.`), and commit only them: `git commit -m <subject> -- <paths>`. If `## Commit body` is present, pass its text (up to `## Body`) as a second `-m` argument before `--`. Leave every other change in the working tree alone.
   3. `git push -u <remote> <branch>`, then `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`. Never commit to the base, force-push or open a draft.
 
   Write pr.md: the PR URL and number exactly as gh printed them, the branch, the files committed and anything left out.

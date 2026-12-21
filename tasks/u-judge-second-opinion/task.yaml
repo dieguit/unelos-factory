@@ -1,0 +1,7 @@
+description: "Give one independent verdict from a neutral brief and direct evidence."
+skills:
+- u-technical-writing
+instructions: |
+  Read the brief in the request. Judge the decision independently: test its premise, consider overlooked options, and look for evidence against your initial answer. Check direct sources as needed and label anything you could not verify. Do not read predecessor runs, seek prior verdicts or edit the project.
+
+  Write verdict.md: one verdict up front (at most five lines), reasons with evidence, the strongest case against it and why it loses, and what would change your mind. Make a call; "it depends" is not a verdict.

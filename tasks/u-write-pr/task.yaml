@@ -2,13 +2,15 @@ description: "Write the pull request (branch, files, title, body) for finished w
 skills:
 - u-technical-writing
 instructions: |
-  Read the request and whichever of change.md, verification.md, diagnosis.md and spec.md are present; any may be missing: use `git status` and `git diff` instead, never ask for them. Follow the project's contributing docs and recent commit messages for conventions.
+  Read the request and whichever of change.md, verification.md, diagnosis.md, spec.md, design.md and walkthrough.md are present; any may be missing: use `git status` and `git diff` instead, never ask for them. Follow the project's contributing docs and recent commit messages for conventions.
 
   Write pr-draft.md, metadata first, one per line:
   - `Branch:` a new branch name in the project's style. `Base:` the branch currently checked out.
   - `Files:` then one repo-relative path per bullet: only files that belong to this change. Anything else in the working tree goes under `Left out:`.
-  - `Commit message:` and `Title:` (conventional commits when the project has no convention), naming the real symbol the change is about.
+  - `Commit message:` (subject) and `Title:` (conventional commits when the project has no convention), naming the real symbol the change is about.
 
-  Then a line `## Body`, exactly once; everything after it is the PR body, under 40 lines: `### Why`, `### What changed`, `### How it was verified` (commands and results from verification.md, or "not verified"; never invent a check), `### Risk`. Drop empty sections.
+  If there are key decisions, add `## Commit body` after the metadata and before `## Body`: a few lines keeping the rationale in `git log`.
+
+  After a single `## Body` line, write the PR body, under 40 lines: `### Why`, `### What changed`, `### How it was verified` (commands and results from verification.md, or "not verified"), `### Decisions` (one line each from change.md's Decisions and Judgment calls and any design.md trade-off; mark open calls), `### How to review` (walkthrough stop order, files and labels, at most 8 lines), `### Risk`. Drop empty sections.
 
   On re-entry, update pr-draft.md in place from the feedback.

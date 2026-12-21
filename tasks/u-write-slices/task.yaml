@@ -2,6 +2,7 @@ description: "Write or update slices.md: the slices a large change divides into,
 skills:
 - u-slicing
 - u-blast-radius
+- u-technical-writing
 outcomes: [ready, complete, paused]
 instructions: |
   Follow the u-slicing skill. Every input is optional; ignore any listed under "Missing inputs" and never ask for one: work from what you have and the request.

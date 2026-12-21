@@ -105,9 +105,11 @@ Ask for evidence: exact command, exit status, first error with file:line, screen
 - Work and delivery stay apart: work workflows end at their artifacts; commits, PRs and releases are separate Deliver workflows with their own gates.
 - Specializations copy the generic shape and swap skills, agent and checks; the router picks the most specific workflow that matches.
 
-## 7. Mistakes we made (trial 1, r-000006)
+## 7. Lessons from trial runs
 
 - Treated declared inputs as required and proposed an engine change for "optional inputs". The engine already treats missing inputs as non-blocking; the task just has to say what to do without them.
-- Added a `brief.md` input with no producer. The request already reaches every worker.
+- Workers get the raw request in every packet of a run. A neutral `brief.md` in the same run cannot shield a reviewer from the original framing. `u-second-opinion` starts a fresh run with only the approved brief as its request.
+- A local release CLI at `unelos-app/target/release/unelos` can lag `target/debug/unelos`. Check the binary you actually run for inline `on` routing and support for following finished handoffs.
+- Older CLIs store artifacts under `.unelos/runs/<id>` in the project. Current builds can store them in the Unelos config directory. Use the paths in the run packets.
 - Checks with "scope to the change when supported" still ran the whole suite. Say which checks to run in terms of the changed files' stacks/areas, and list skipped ones.
 - Verify reran what checks had run. Give it checks.md and require evidence that adds to it, aimed at what the change could break.

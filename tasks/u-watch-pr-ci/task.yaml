@@ -1,4 +1,6 @@
 description: "Wait for CI on the PR's latest commit in a background shell job and report green, failed or blocked. Change nothing."
+skills:
+- u-technical-writing
 outcomes: [green, failed, blocked]
 instructions: |
   Read pr.md (the PR). After a fix, the feedback also has ci-fix.md, which counts the repair attempts. On the first watch neither ci-fix.md nor a previous ci.md exists: that is normal and means 0 attempts.

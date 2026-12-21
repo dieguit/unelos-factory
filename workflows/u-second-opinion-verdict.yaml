@@ -1,0 +1,17 @@
+name: u-second-opinion-verdict
+description: "Internal to u-second-opinion: turn its approved neutral request into verdict.md on smart-2."
+start: judge
+nodes:
+  judge:
+    task: u-judge-second-opinion
+    agent: u-reviewer
+    execution: subagent
+    outputs: [verdict.md]
+    next: present
+  present:
+    task: u-present-verdict
+    agent: u-architect
+    execution: main
+    inputs: [verdict.md]
+    next: decided
+  decided: {type: end}

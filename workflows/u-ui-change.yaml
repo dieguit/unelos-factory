@@ -1,5 +1,5 @@
 name: u-ui-change
-description: "Implement and prove a user-facing UI change: build with the house design system and a browser self-check, project checks, independent browser verification with screenshots, then a visual review by a person. Uses spec.md, plan.md, design.md and diagnosis.md when available. Ends done, blocked or needs-design."
+description: "Implement a UI change with the house design system: browser self-check, project checks, independent browser verification and change review, then a walkthrough and visual approval. Uses spec.md, plan.md, design.md and diagnosis.md when available. Ends done, blocked or needs-design."
 inputs: [spec.md, plan.md, design.md, diagnosis.md]
 start: build
 nodes:
@@ -9,7 +9,7 @@ nodes:
     execution: subagent
     inputs: [spec.md, plan.md, design.md, diagnosis.md]
     outputs: [change.md]
-    next: {done: checks, next-task: build, blocked: stuck, needs-design: needs-design}
+    next: {done: checks, next-task: build, reviewed: walkthrough, blocked: stuck, needs-design: needs-design}
   stuck:
     type: human-gate
     description: The build is blocked (see change.md). Reject with guidance to try again; approve to stop here.
@@ -28,16 +28,37 @@ nodes:
     execution: subagent
     inputs: [change.md, checks.md]
     outputs: [verification.md]
-    next: {pass: visual-review, fail: build, inconclusive: verify-gate}
+    next: {pass: review, reviewed: walkthrough, fail: build, inconclusive: verify-gate}
+  review:
+    task: u-review-change
+    agent: u-reviewer
+    execution: subagent
+    inputs: [plan.md, change.md]
+    outputs: [findings.md]
+    next: confirm
+  confirm:
+    task: u-confirm-findings
+    agent: u-verifier
+    execution: subagent
+    inputs: [findings.md, plan.md, change.md]
+    outputs: [review.md]
+    next: {clean: walkthrough, findings: build}
+  walkthrough:
+    task: u-write-walkthrough
+    agent: u-architect
+    execution: subagent
+    inputs: [change.md]
+    outputs: [walkthrough.md, walkthrough.qf]
+    next: {written: visual-review, empty: visual-review}
   verify-gate:
     type: human-gate
     description: Verification was inconclusive (see verification.md). Approve to accept the change as is; reject with guidance to verify again.
     inputs: [change.md, verification.md]
-    next: {approved: visual-review, rejected: verify}
+    next: {approved: walkthrough, rejected: verify}
   visual-review:
     type: human-gate
-    description: Look at the screenshots in verification.md. Approve to accept the UI; reject with what to change and the build runs again.
-    inputs: [change.md, verification.md]
+    description: Read the walkthrough and look at the screenshots in verification.md. Approve to accept the UI; reject with what to change and the build runs again.
+    inputs: [change.md, verification.md, walkthrough.md, walkthrough.qf]
     next: {approved: done, rejected: build}
   done: {type: end}
   blocked: {type: end}

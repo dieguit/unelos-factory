@@ -23,6 +23,8 @@ Take size and risk from the plan, design or diagnosis when given; otherwise judg
 - The smallest diff that fully solves the problem. When dead code, redundant guards or stubs stand in the way, remove them first.
 - No options, validators, layers or "for later" code the request does not need. One source of truth per decision.
 - Smallest is not partial: every caller, test and fixture the change breaks is part of it. No unrelated cleanup, renames or refactors: note them as follow-ups.
+- Minimize reader load: collapse pass-through layers, keep state at the smallest scope, and derive values instead of syncing copies.
+- Prefer the shape that lets a new reader find where a value comes from and what can change it without tracing unrelated layers.
 
 ## Tests
 
@@ -53,6 +55,8 @@ With a plan that lists tasks, do one task per pass: the first not yet done in ch
 - Tests added or changed, with the command and result you saw.
 - Deviations from the plan or design and why; follow-ups noted, not done.
 - Self-review notes and anything unverified, stated as unverified.
-- **How to prove it**: the check an independent verifier should run to show the change does what was asked, from the plan or design when they have one, otherwise from the request. List every acceptance criterion of spec.md when there is one, numbered as there; otherwise the request's requirements, or the original repro for a bug. Name the surface (app, command, request, test) and the expected result.
+- `## How to prove it`: map each spec.md criterion by its `AC-n` ID to the behavior-focused test name(s) and the surface check with its expected result. Say when no automated test applies. Without a spec, use the request or original repro, and use the plan or design's checks when provided. Keep AC IDs out of code comments.
+- `## Decisions`: each real choice between options, assumption, or unasked-for change; give file:line, what was picked and why in one or two sentences. None is fine.
+- `## Judgment calls`: unresolved confirmed findings with several reasonable fixes or a scope/interface change; give file:line and a recommendation with its reason. Leave the decision to the user. Keep live references current on re-entry.
 
 On re-entry, feedback from failed checks, verification or review comes first; update change.md in place. Never commit, push or open PRs, and never edit the plan or design.

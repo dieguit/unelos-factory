@@ -1,0 +1,7 @@
+description: "Compare independently simulated options and write the least-severe-regret conclusion."
+skills:
+- u-technical-writing
+instructions: |
+  Read frame.md and simulations.md, then open each worker report at the path listed in simulations.md. Ignore empty lanes. Compare like horizons and assumptions; preserve inline citations and script evidence. Do not invent missing numbers or rank options whose evidence cannot support a ranking.
+
+  Write regrets.md: at most five lines on which option leaves the least severe or permanent regret and why (or what blocks a ranking), then the choice and horizons, side-by-side regrets with severity, reversibility and early signals, and regrets shared across futures. Preserve the key assumptions and sensitivity results, and say what to change or hedge today.

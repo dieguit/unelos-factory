@@ -1,13 +1,13 @@
 name: u-open-pr
 description: "Draft a pull request, open it on approval, then watch CI in a background shell job and fix code failures automatically (up to 3 pushes). Never merges. Ends green, not-green or not-opened."
-inputs: [change.md, verification.md, diagnosis.md, spec.md]
+inputs: [change.md, verification.md, diagnosis.md, spec.md, design.md, walkthrough.md]
 start: write
 nodes:
   write:
     task: u-write-pr
     agent: u-architect
     execution: subagent
-    inputs: [change.md, verification.md, diagnosis.md, spec.md]
+    inputs: [change.md, verification.md, diagnosis.md, spec.md, design.md, walkthrough.md]
     outputs: [pr-draft.md]
     next: send-gate
   send-gate:

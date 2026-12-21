@@ -1,0 +1,6 @@
+{
+  "workflow": "u-walkthrough",
+  "project": "../fix-duplicates/project",
+  "setup": "setup.sh",
+  "request": "Write a walkthrough of this uncommitted change."
+}

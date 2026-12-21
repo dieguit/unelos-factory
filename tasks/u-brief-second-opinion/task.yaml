@@ -1,0 +1,7 @@
+description: "Prepare a neutral brief for an independent second opinion on one decision."
+skills:
+- u-technical-writing
+instructions: |
+  Read the request and supplied design.md, plan.md or spec.md; proceed without any missing inputs. Isolate one decision. Keep "should we" separate from "how should we" and settle only what the reviewer is being asked to judge.
+
+  Write brief.md: the decision in at most five lines, verified facts with direct sources, fixed constraints, open questions and fairly described options, including doing nothing. Remove preferences, prior verdicts or conclusions, and source pointers that would expose them. Read it cold: could a reader guess the hoped-for answer from wording, order, omissions or uneven detail? Revise until they could not.

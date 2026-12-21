@@ -1,6 +1,6 @@
 # Catalog
 
-Draft. Tracks every workflow, sub-workflow and task the factory needs.
+Use this catalog to find a workflow by activity or check what's still planned.
 
 ## Model
 
@@ -18,7 +18,7 @@ Rules:
 - Model aliases: `fast`, `balanced`, `smart`, `smart-2`, `smarter`.
 - Gates are placed per plan by the router; workflows with external effects (push, PR, release, tracker writes) own their gates.
 
-Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by others) · **T** task (one agent, one output) · `↳` specialization · status `todo | designing | done` · sources: `ps` pstack, `sp` superpowers, `omos` oh-my-opencode-slim, `new`.
+Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by others) · **T** task (one agent, one output) · `↳` specialization · status `todo | designing | drafted | done` · sources: `ps` pstack, `sp` superpowers, `omos` oh-my-opencode-slim, `smn` [smnatale's skills](https://github.com/smnatale/dotfiles/tree/613c9598a2b1181a3737396ae46337bfcc708685/claude/.claude/skills), `new`.
 
 ## Activities
 
@@ -39,8 +39,8 @@ Turn an incoming request into something actionable.
 
 Learn what is there. Read-only.
 
-- **W explain**: how some code works or why; one task traces file:line, runs it for evidence, lists surprises. `drafted` (workflow u-explain) · ps-investigate, ps-how
-- **W history**: why it is like this. `todo` · ps-history, ps-why
+- **W explain**: trace a behavior with runtime evidence, or map an area's entry points, data flow, state, and rules to preserve. `drafted` (workflow u-explain) · ps-investigate, ps-how, smn how
+- **W history**: trace why a change happened through commits, PRs, and issues. Label inference and gaps. `drafted` (workflow u-history) · ps-history, ps-why, smn why
 - **W map-codebase**: structure, conventions, checks, entry points. `todo` · omos codemap, ps-orient
 - **S orient**: project facts every run starts from (stack, checks, conventions). `todo` · ps-orient
 
@@ -63,7 +63,7 @@ Find the cause of a symptom. No fix.
 
 Agree on what "done" means.
 
-- **W spec**: merged into clarify: spec.md carries numbered acceptance criteria (observable examples incl. edge and error cases), a fresh agent cold-reads it (u-cold-read-spec) before the agree gate, the builder lists each criterion under change.md "How to prove it" and u-verify checks them (verify does not take spec.md directly: a missing optional input makes workers ask for it). `drafted` (in u-clarify) · sp brainstorming, sp spec-check
+- **W spec**: `spec.md` gives each observable acceptance criterion a stable `AC-n` ID. A fresh agent reads it before approval. The builder maps IDs to checks in `change.md`, and the verifier records evidence by ID. `drafted` (in u-clarify) · sp brainstorming, sp spec-check
 - **S pin-behavior**: capture current behavior before changing structure. `todo` · ps-pin-behavior
 
 ### 5. Design
@@ -75,6 +75,8 @@ Choose the shape of the change.
   - ↳ ui-design: layout, states, interaction, accessibility.
   - ↳ api-design: contract, errors, versioning (OpenAPI).
   - ↳ data-design: schema, invariants, migration path.
+- **W regrets**: model up to three design options independently with deterministic scripts. Compare risks, reversibility, and early signs in `regrets.md`. `drafted` (workflow u-regrets) · smn regrets
+- **W second-opinion**: approve a neutral brief and hand it off to a fresh `smart-2` run for an independent verdict. `drafted` (workflow u-second-opinion, internal u-second-opinion-verdict) · smn second-opinion
 - **W bake-off**: build 2–3 throwaway candidates, judge blind against a rubric. `todo` · ps-bake-off, ps-arena
   - T frame-rubric · T build-candidate · T judge-candidates
 - **W prototype**: throwaway sketch to settle one question. `todo` · ps prototype
@@ -92,7 +94,7 @@ Order the work into verifiable units.
 
 Edit the project.
 
-- **S implement**: build → checks → verify, loops on failure (pstack build-and-prove merged in). `drafted` (design/implement.md) · ps-implement, sp subagent-driven-development
+- **S implement**: build, check, verify, review, then write a walkthrough. Rebuild on failure or to fix confirmed findings with one clear fix. Record judgment calls for the user. `drafted` (workflow u-implement) · ps-implement, sp subagent-driven-development, smn review-loop
   - ↳ implement-tdd: red → green → refactor.
   - ↳ ui-change: views, states, styling, accessibility; builder self-checks and verifier proves in a real browser (Playwright MCP), before/after and per-state screenshots in change.md and verification.md for a visual-review gate; ships mcps/playwright.yaml (isolated, output outside the repo). `drafted` (workflow u-ui-change, skills u-ui-building/u-ui-verifying)
     - react: a conditional section in u-ui-building (effects, derived state, keys, controlled inputs, typed props), not a separate workflow; split out only if React builds need their own graph. Eval react-expenses (Vite + React 19 + shadcn/Base UI seed).
@@ -126,6 +128,7 @@ Independent judgment of a change.
 - **W review**: one independent reviewer, then a verifier checks each finding and writes the final report without fixing anything. `drafted` · ps-review, sp requesting-code-review
   - ↳ review-council: risk map, two reviewers (smart, smart-2) in parallel aimed at it, verifier confirms each finding and sets its level (blocker, major, minor, nit). `drafted` (workflow u-review-council) · ps-review
   - ↳ review-3-council: same with a third reviewer (smarter). `drafted` (workflow u-review-3-council)
+- **W walkthrough**: put an existing change in reading order with `file:line` stops, notes for non-obvious choices, and a Neovim quickfix list. `drafted` (workflow u-walkthrough) · smn nvim-walkthrough
 - **W review-pr**: GitHub PR: PR + linked ticket, temp worktree, u-review-council as a child, fixed-template report shown in session (verdict, findings by level, requirements, actions), gate, post one review (inline comments + request changes / comment / approve). `drafted` (workflow u-review-pr)
   - ↳ security-review: trust boundaries, authz, secrets (OWASP).
   - ↳ api-review: compatibility, contract.
@@ -146,8 +149,8 @@ Get the change out. External effects own their gates.
 
 Close the loop.
 
-- **S summarize**: what changed, evidence, decisions, next step. `todo` · ps-summarize, ps-ketchup
-- **W encode-lesson**: turn a repeated mistake into structure (lint, type, test). `todo` · ps-encode-lesson
+- **W recap**: state where a run stands against its goal and give one next action. `drafted` (workflow u-recap) · ps-summarize, ps-ketchup, smn recap
+- **W encode-lesson**: ask for approval to prevent repeated mistakes through architecture, types, lint, tests, or docs, in that order. Prove each automated check against a past mistake. `drafted` (workflow u-encode-lesson) · ps-encode-lesson, smn correct
 - **W eval**: blind-test a skill or prompt change. `todo` · ps-eval
 - **W worktree-cleanup** `todo` · ps-worktree-cleanup
 
@@ -157,11 +160,11 @@ Default chains the router starts from; stages in brackets are dropped for small 
 
 | Recipe | Default chain | Opinions |
 |---|---|---|
-| feature | [triage] → [clarify] → [spec] → design → [plan] → implement → [review] → [open-pr] | design gate before code |
+| feature | [triage] → [clarify] → [design] → [regrets] → [plan] → implement → [review-council] → [open-pr] | Compare long-term consequences before design approval when they matter. |
 | bug fix | reproduce → root-cause → implement → [open-pr] | no fix without repro or human waiver; verify reruns the repro |
 | refactor | pin-behavior → design → implement (refactor-change) → keep gate | roll back if not easier to read |
 | performance | verify-perf baseline → root-cause → measure-loop | keep only measured wins |
-| upgrade | triage → plan → implement (dependency-change) → [review] | |
+| upgrade | triage → plan → implement (dependency-change) → [review-council] | |
 | question | explain / history | read-only |
 | review only | review | report, no fixes |
 | release | checks → release | |
@@ -179,5 +182,5 @@ Production operations, incidents, monitoring, product discovery.
 Unelos inlines every attached skill into the prompt, so a skill is attached only where its situation always applies.
 
 - **Method** (one per kind of step): u-clarifying, u-planning, u-slicing, u-implementing, u-ui-building, u-ui-verifying, u-visual-companion; conduct u-worker.
-- **Principles**, by attachment: build u-boundary-and-types, u-blast-radius, u-fix-root-causes, u-build-the-lever · design u-smallest-change, u-model-the-domain, u-idempotent-operations, u-separate-shared-state · review u-minimize-reader-load, u-no-comments · clarify and UI builder u-experience-first · PR and explain u-technical-writing · root cause u-attack-the-premise · verifiers u-prove-it.
+- **Principles**, by attachment: build u-boundary-and-types, u-blast-radius, u-fix-root-causes, u-build-the-lever · design u-smallest-change, u-model-the-domain, u-idempotent-operations, u-separate-shared-state · review u-minimize-reader-load, u-no-comments · clarify and UI builder u-experience-first · human-facing reports u-technical-writing (smn unslop) · root cause u-attack-the-premise · verifiers u-prove-it.
 - **Stack** (attached per project to the role agents; workflows unchanged): u-react and u-typescript on u-ui-builder by default; u-rust, u-tauri, u-typescript for u-builder and reviewers via personalization. Todo: OWASP checklist for security-review, SQL/migrations for data-change.

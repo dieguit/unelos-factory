@@ -1,0 +1,11 @@
+name: u-recap
+description: "Summarize where the latest or named Unelos run stands against its goal, including the last step and one next action. Read-only."
+start: recap
+nodes:
+  recap:
+    task: u-recap
+    agent: u-architect
+    execution: subagent
+    outputs: [recap.md]
+    next: recapped
+  recapped: {type: end}

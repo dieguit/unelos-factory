@@ -1,0 +1,25 @@
+name: u-encode-lesson
+description: "Find mistakes agents repeat, propose enforcement, and fix only the classes a human approves. Prove fixes against past mistakes; never commit."
+start: find
+nodes:
+  find:
+    task: u-find-lessons
+    agent: u-architect
+    execution: subagent
+    outputs: [lessons.md]
+    next: {candidates: approve, none: no-lessons}
+  approve:
+    type: human-gate
+    description: "Approve the classes marked Proposed in lessons.md for implementation. To change the selection, reject with the classes to keep or drop; say stop to end without changes."
+    inputs: [lessons.md]
+    next: {approved: fix, rejected: find}
+  fix:
+    task: u-apply-lessons
+    agent: u-builder
+    execution: subagent
+    inputs: [lessons.md]
+    outputs: [lesson-fixes.md]
+    next: {proven: fixed, blocked: blocked}
+  fixed: {type: end}
+  blocked: {type: end}
+  no-lessons: {type: end}

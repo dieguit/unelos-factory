@@ -1,0 +1,26 @@
+name: u-second-opinion
+description: "Get an independent verdict on one decision. Approve a neutral brief, then start a fresh reviewer run on smart-2. Uses design.md, plan.md or spec.md when supplied."
+inputs: [design.md, plan.md, spec.md]
+start: brief
+nodes:
+  brief:
+    task: u-brief-second-opinion
+    agent: u-architect
+    execution: subagent
+    inputs: [design.md, plan.md, spec.md]
+    outputs: [brief.md]
+    next: approve
+  approve:
+    type: human-gate
+    description: "Could a reader guess which option you want from brief.md? Approve to send the brief alone to an independent reviewer; reject to stop."
+    inputs: [brief.md]
+    next: {approved: send, rejected: stopped}
+  send:
+    task: u-send-second-opinion
+    agent: u-architect
+    execution: subagent
+    inputs: [brief.md]
+    outputs: [handoff.yaml]
+    next: handoff
+  handoff: {type: end}
+  stopped: {type: end}

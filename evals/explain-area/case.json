@@ -1,0 +1,5 @@
+{
+  "request": "How does the todo CLI work? Give me a mental model of the area before I change it.",
+  "workflow": "u-explain",
+  "project": "../fix-duplicates/project"
+}

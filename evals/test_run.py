@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from run import worker
+from run import worker, write_readability_report
 
 
 class WorkerTest(unittest.TestCase):
@@ -37,3 +37,33 @@ if prompt == "error":
                 self.assertEqual(worker("reply", "model", cwd, transcript, "session"), ("reply", "session"))
                 with self.assertRaisesRegex(RuntimeError, "exited 7"):
                     worker("error", "model", cwd, transcript)
+
+
+class ReadabilityReportTest(unittest.TestCase):
+    def test_reports_findings_from_first_and_followed_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for directory in ["artifacts", "artifacts-r-000002"]:
+                node = out / directory / "node"
+                node.mkdir(parents=True)
+                (node / "notes.md").write_text("# Better Docs\n\nUse `crucial` here.\n")
+            (out / "conversation.md").write_text("Let me know if this helps.\n")
+            write_readability_report(out)
+            report = (out / "readability.md").read_text()
+            self.assertIn("Markdown artifacts submitted: 2. Findings: 2.", report)
+            self.assertIn("artifacts/node/notes.md:1: rule 17:", report)
+            self.assertIn("artifacts-r-000002/node/notes.md:1: rule 17:", report)
+            self.assertNotIn("Checker exited", report)
+
+    def test_reports_read_error_alongside_other_findings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            artifacts = out / "artifacts"
+            artifacts.mkdir()
+            (artifacts / "bad.md").write_bytes(b"\xff")
+            (artifacts / "good.md").write_text("This is crucial.\n")
+            write_readability_report(out)
+            report = (out / "readability.md").read_text()
+            self.assertIn("Checker exited 2", report)
+            self.assertIn("artifacts/bad.md:", report)
+            self.assertIn("artifacts/good.md:1: rule 7:", report)

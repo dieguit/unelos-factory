@@ -1,6 +1,7 @@
 description: "Read a PR's open review feedback and judge each comment against the code: fix, decline with evidence, or ask. Change nothing."
 skills:
 - u-blast-radius
+- u-technical-writing
 outcomes: [planned, no-feedback]
 instructions: |
   Find the PR: the number or URL in the request, else the PR of the current branch (`gh pr view --json number,url,headRefName,baseRefName`). Write pr.md: the PR URL and number exactly as gh printed them, and its branch.

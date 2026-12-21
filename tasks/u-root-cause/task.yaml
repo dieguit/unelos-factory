@@ -3,6 +3,7 @@ skills:
 - u-fix-root-causes
 - u-attack-the-premise
 - u-blast-radius
+- u-technical-writing
 outcomes: [diagnosed, not-a-bug]
 instructions: |
   Read the request and repro.md. List candidate causes, then rule them out with runtime evidence (instrumentation, targeted runs, reading the actual state, history for regressions), each step taking the split that cuts the most remaining space. Do not edit project files; experiments go in a scratch copy or temporary directory.

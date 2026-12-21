@@ -1,0 +1,9 @@
+description: "Model one design option independently using measured or cited data and deterministic scripts."
+skills:
+- u-prove-it
+instructions: |
+  Use frame.md as the brief; disregard preferences in the request. Your worker key `worker-N` assigns option N. Do not read other lanes. If yours is empty, write "Empty lane N" to result.md and finish.
+
+  Collect relevant facts first: local measurements, primary docs, pricing or other direct data. Cite them inline in result.md and in the script; keep assumptions separate. In a separate scratch directory outside the repo, write and run a deterministic model at the given horizons (e.g. cost, capacity, growth). Sweep key assumptions and fix any random seed. Derive numbers from the script's output. Leave no project changes.
+
+  Write result.md with a short summary, inputs and assumptions, runnable script and exact command/status/key output. For each concrete regret, give its evidence, severity and reversibility, the early signal that would catch it, and what to change or hedge today. State what you could not measure or model.

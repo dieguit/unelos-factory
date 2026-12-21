@@ -1,6 +1,7 @@
 # unelos-factory
 
 An opinionated set of small, generic [Unelos](https://github.com/dieguit/unelos-workflows) workflows for everyday software work, and a router that chains them to fit each request.
+Start with `/unelos <request>` to get a proposed chain you can approve.
 
 - [Why](#why)
 - [What's inside](#whats-inside)
@@ -18,12 +19,12 @@ unelos-pstack ports one playbook to one workflow, so a bug fix, a feature and a 
 
 Generic workflows can be refined without being forked: `u-ui-change` is `u-implement` for UI, with house components, every state, and proof in a real browser. The router picks the most specific workflow that fits; the generic one can always do the job.
 
-The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstack) (write less, prove what you ship, someone else checks it) and [Superpowers](https://github.com/obra/superpowers) (clarify through conversation, plans a fresh reader can follow). Every workflow is tested end to end on real models before it lands, see [Evals](#evals).
+The method comes from [Pstack](https://github.com/cursor/plugins/tree/main/pstack) (write less, prove what you ship, someone else checks it) and [Superpowers](https://github.com/obra/superpowers) (clarify through conversation, plans a fresh reader can follow). See [Evals](#evals) for end-to-end cases that run on real models.
 
 ## What's inside
 
-- **16 workflows.** All can be started directly; the router chains them.
-- **28 tasks.** One agent, one output: triage, reproduce, root-cause, build, run checks, verify, write the PR, watch CI, etc.
+- **23 workflows.** The router chains public workflows. `u-second-opinion-verdict` is the internal follow-up to `u-second-opinion`.
+- **40 tasks.** Each task has a role and a result, such as a diagnosis, verification, or PR draft.
 - **8 agents.** Architect, builder, three reviewers (one per model family, for the council), verifier, and a UI builder and UI verifier with a browser.
 - **26 skills.** Method skills (`u-clarifying`, `u-planning`, `u-slicing`, `u-implementing`, `u-ui-building`, `u-ui-verifying`), principles (`u-smallest-change`, `u-blast-radius`, `u-fix-root-causes`, `u-model-the-domain`, `u-minimize-reader-load`, ...) attached to the tasks where they always apply, and stack skills (`u-react`, `u-typescript`, `u-rust`, `u-tauri`) you attach per project. Unelos inlines every attached skill into the prompt, so each stays short.
 - **1 MCP.** Playwright, for the UI agents.
@@ -94,13 +95,19 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 |---|---|---|---|
 | `u-route` | Any request; you don't need to know the rest. | Triages it, writes the chain as a handoff, starts it on approval. Answers quick questions itself. | handoff, no-change |
 | `u-clarify` | You know roughly what you want, not the details. | A conversation in your session: looks at the code first, plays back what it heard, asks one question at a time, and can show mockups in a browser tab. Writes `spec.md` with numbered acceptance criteria; a fresh agent reads it cold and the conversation settles what it finds open before you approve. | agreed |
-| `u-explain` | You want to understand some code. | Traces it with file:line references and runs it for evidence. Changes nothing. | answered |
+| `u-explain` | You want to understand a behavior or an area. | Traces the code with `file:line` references and runtime evidence. For an area, maps entry points, data flow, state, and rules to preserve. | answered |
+| `u-history` | You want to know why a decision was made. | Cites commits, PRs, and issues. Labels inference and gaps in the record. | answered |
+| `u-recap` | You want to know where a run stands. | Summarizes progress against the goal and names one next action. | recapped |
 | `u-diagnose` | Something is broken. | Reproduces it, finds the root cause and the same fault elsewhere, writes `diagnosis.md` with the regression test to write. Fixes nothing. | diagnosed, not-a-bug, cannot-reproduce |
 | `u-design` | There's a real choice of approach, or high risk. | Settles the approach in `design.md`. | designed |
+| `u-regrets` | The long-term consequences of a design choice matter. | Models up to three options in parallel with deterministic scripts. Compares what could go wrong, how to spot it, and what can be undone in `regrets.md`. | compared |
+| `u-second-opinion` | You want an independent decision. | Asks you to approve a neutral brief, then sends only that brief to a fresh reviewer run on `smart-2`. | handoff, stopped |
+| `u-second-opinion-verdict` | Internal follow-up to `u-second-opinion`. | Checks the evidence and presents the verdict. | decided |
 | `u-split` | The work is too big for one review (several landable parts). | Cuts it into mid-sized slices (one concern each, ~150–600 lines, landing green), picks each slice's chain, its dependencies and what can run in parallel. Each slice has an Approach to approve before work, a Brief and Acceptance for the builder and AI reviewers, and a Proof filled after it runs. On approval it starts the next slice as `<chain> → u-split`, so each slice comes back to record its proof and offer the next. Parallel slices: start them in other worktree sessions; u-split marks them done from the code. | handoff, complete, paused |
 | `u-plan` | The work is too large for one pass. | Splits it into tasks that each end green, with the proof for each; a fresh reader checks the plan before it's used. | planned, trivial, needs-design |
-| `u-implement` | Build an agreed change. | Builds with tests, runs the project's own checks, then a different agent verifies on the real surface. Failures loop back to the build. | done, blocked, needs-design |
-| `u-ui-change` | The result is something users see. | `u-implement` for UI: house components, every state, keyboard and two widths, screenshots as proof, a verifier walking a checklist in a real browser, then your visual review. | done, blocked, needs-design |
+| `u-implement` | Build an agreed change. | Builds and runs project checks, then independently verifies and reviews the change. Fixes clear-cut findings and writes a walkthrough. | done, blocked, needs-design |
+| `u-ui-change` | The result is something users see. | Adds browser checks for UI states, keyboard use, and two widths. After review and the walkthrough, you approve the UI from the screenshots. | done, blocked, needs-design |
+| `u-walkthrough` | You want to read an existing change in order. | Writes numbered stops in `walkthrough.md` and a Neovim quickfix list in `walkthrough.qf`. | written, empty |
 | `u-review` | You want a change reviewed. | A reviewer on a different model family, then a verifier confirms each finding and drops what it can't reproduce. Report only. | clean, findings |
 | `u-review-council` | The change is high risk. | Maps the risk, then two reviewers on two model families (`smart`, `smart-2`) review in parallel, aiming at it; a verifier confirms each finding with a check (agreement is not evidence) and sets its level: blocker, major, minor, nit. Report only. | clean, findings |
 | `u-review-3-council` | You want a third opinion. | Same with a third reviewer on `smarter`. | clean, findings |
@@ -108,14 +115,23 @@ Gates are where you come in: agreeing a spec, a visual review of a UI change, op
 | `u-open-pr` | The work is ready to ship. | Drafts the PR, opens it on approval, watches CI and fixes code failures with up to 3 pushes. | green, not-green, not-opened |
 | `u-respond-to-review` | Reviewers left comments on your PR. | Judges each open comment against the code (fix, decline with evidence, or ask), then on approval pushes one commit, replies to every comment and watches CI. Never resolves threads. | green, not-green, replied, no-feedback |
 | `u-isolate` | You want the work apart from your checkout. | Creates a worktree on a new branch next to the repo, copies the agent setup, records a test baseline. You continue in a new session there. | isolated, not-isolated |
+| `u-encode-lesson` | Agents keep making the same mistake. | Proposes a rule or check, asks you to approve it, and proves it catches the past mistake where automated enforcement is possible. | fixed, blocked, no-lessons |
 
 ### How the pieces fit
 
-- Workflows hand files to each other by name: `spec.md`, `design.md`, `plan.md` and `diagnosis.md` flow into `u-implement`, and `change.md` and `verification.md` into `u-open-pr`. Every input is optional; a workflow started alone works from the request.
-- The builder carries the spec's acceptance criteria into `change.md` under "How to prove it", and the verifier checks each one.
+- Workflows pass files by name when chained. `u-implement` can take `spec.md`, `design.md`, `plan.md`, and `diagnosis.md`. `u-open-pr` can take `spec.md`, `design.md`, `diagnosis.md`, `change.md`, `verification.md`, and `walkthrough.md`. These inputs are optional.
+- The builder maps each `AC-n` from `spec.md` to checks under "How to prove it" in `change.md`. The verifier records one evidence row per ID in `verification.md`.
+- `change.md` records choices and reasons under "Decisions". The builder fixes clear-cut review findings and leaves unresolved choices under "Judgment calls".
+- Follow the final walkthrough in `walkthrough.md`, or open its stops with `nvim -q <path-to-walkthrough.qf>`. `u-open-pr` puts key rationale in the commit body and uses the decisions and walkthrough order in the PR.
 - `u-open-pr` and `u-respond-to-review` share the CI watch and repair tasks.
 - Three readers, kept apart: `design.md` and `plan.md` open with a short Approach for the person approving before work, then the detail builders and AI reviewers use; `verification.md` opens with a short Proof for the person checking the work was done, then the evidence table. `slices.md` carries all three per slice.
 - [CATALOG.md](CATALOG.md) has the full activity tree, what's built and what's planned. [docs/unelos-authoring.md](docs/unelos-authoring.md) has the engine facts and authoring rules the pack follows.
+
+### Understanding
+
+[Cognitive debt](https://getdx.com/blog/cognitive-debt-the-hidden-risk-in-ai-driven-software-development/) builds when people can no longer explain what AI changed.
+Intent debt builds when the reasons for those changes are lost.
+Use the walkthrough to trace the code and read the decisions in the commit or PR to recover the rationale.
 
 ## Personalization
 
@@ -135,6 +151,9 @@ Your copy in `.unelos/` is yours to change. Run `unelos harness build` after edi
 - **CI fix budget.** The 3-push limit is in `tasks/u-fix-pr-ci` and `tasks/u-watch-pr-ci`; change both.
 - **Tickets.** `u-review-pr` follows every link in the PR body and reads GitHub issues with `gh`. For Linear, Jira or another tracker, say in `AGENTS.md` how to read a ticket ("read Linear tickets with the Linear MCP" or a CLI command) and give `u-architect` the MCP in `mcps:`.
 - **Review levels and actions.** The levels are defined in `tasks/u-review-change` and `tasks/u-confirm-findings`; the level-to-event mapping and the report template are in `tasks/u-write-pr-review`.
+- **Walkthroughs.** Change the stop order or note rules in `tasks/u-write-walkthrough`.
+- **Review rounds.** To change the two-round budget, update `tasks/u-build`, `tasks/u-confirm-findings`, and `tasks/u-verify` together.
+- **Readability checker.** Run `python3 .unelos/skills/u-technical-writing/scripts/check.py path/to/artifact.md`. Evals collect findings in `readability.md` without changing the verdict.
 - **Track slices outside the run.** `slices.md` lives in the run. To keep it where your team works, say in `AGENTS.md` where and how, and give `u-architect` the MCP when it needs one: "Track u-split slices in Linear: one issue per slice under the epic, with the Linear MCP", "in Jira project APP with the `jira` CLI", "in Notion database Roadmap", or "as markdown files in `~/vault/projects/<project>/` (Obsidian)". `u-start-slice` publishes right after you approve each slice (Approach as the summary, Brief and Acceptance as the detail), updates status and Proof as slices land, and never deletes items. For plans and designs, add the same kind of line to `tasks/u-write-plan` or `tasks/u-write-design` (they run before any gate, so prefer a draft or a local file).
 - **Slice size.** The range and the cutting rules are in `skills/u-slicing`; widen them for a team that reviews bigger PRs.
 - **Worktrees.** `u-isolate` uses plain `git worktree` next to the repo. Name your own tool or location in `AGENTS.md` (for example "create worktrees with `herdr worktree create`").
@@ -158,7 +177,7 @@ simulated. Exit 2 means no edit was observed but the stop needs manual
 inspection; check the final numbered text file. Requires PyYAML and the
 `unelos-icm` example (`--pack`, default `../unelos-app/examples/icm`).
 
-Each workflow is tested end to end on real models in a throwaway project and Unelos home. `evals/<case>/` has a seed project, a request, and an `accept.sh` that checks the result on the real surface: files, tests, CLI or browser behavior, artifacts, and the trap the case is about.
+End-to-end cases run real models in a throwaway project and Unelos home. Each `evals/<case>/` has a seed project, a request, and an `accept.sh` that checks the result in files, tests, the CLI, or a browser.
 
 ```sh
 python3 evals/run.py evals/react-expenses                         # uses ~/.config/unelos/models.json
@@ -174,7 +193,8 @@ python3 -m unittest discover -s evals -p test_run.py             # the runner's 
 
 ## Limits
 
-- Loop limits, read-only roles and "never merge" are instructions to the agents. Unelos doesn't enforce them.
+- Unelos leaves loop limits, including the two-round implementation review cap, to agent instructions. The same applies to read-only roles and the rule against merging.
+- `u-second-opinion` needs a Unelos build that follows finished handoffs to start the reviewer run.
 - Unelos runs every step in the project folder, so `u-isolate` can't move a run into the worktree: you open a new session there.
 - An optional input that is missing is listed to the worker as "ask the coordinator", so a weaker model sometimes stops to ask for a `spec.md` it doesn't need. The tasks say not to; it still happens about one run in four on the review route.
 - Cheap models finish less of the UI checklist: the UI workflows pass on strong models and sometimes end `inconclusive` on small ones, which sends the decision to you.
@@ -190,6 +210,6 @@ Planned, roughly in order (see [CATALOG.md](CATALOG.md)):
 - `release`: version, changelog, tag, publish.
 - `babysit-pr`: CI, conflicts and review rounds until a PR is merge-ready. Today it's `u-open-pr` plus `u-respond-to-review` per round.
 - Specializations: API and data changes, security and performance review, bug-report triage.
-- `history`, `map-codebase`, `forensics`, `bake-off`, `prototype`, `encode-lesson`.
+- `map-codebase`, `forensics`, `bake-off`, `prototype`.
 
 The visual companion scripts in `skills/u-visual-companion/scripts` are adapted from Superpowers' brainstorming companion.

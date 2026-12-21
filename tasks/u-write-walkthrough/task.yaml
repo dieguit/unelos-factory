@@ -1,0 +1,13 @@
+description: "Write an ordered, line-addressed walkthrough of this run's change."
+skills:
+- u-technical-writing
+outcomes: [written, empty]
+instructions: |
+  Read optional change.md; never ask for it. Read the complete diff and surrounding code as needed. With change.md, walk this run's changes from `git diff HEAD` and non-ignored untracked files (`git ls-files --others --exclude-standard`); leave unrelated edits out. Otherwise use `git diff <range>` if the request names a range, else that same uncommitted diff and untracked files. With a clean tree and no range, use `git diff main...HEAD` or `git diff master...HEAD` if main is absent. If neither base exists, say so. With no change to show, write that in walkthrough.md and choose `empty`. Never edit or switch the checkout.
+
+  Order stops for understanding: types, schemas and config; core logic; callers; wiring and UI; tests after the code they cover; mechanical changes (renames, formatting, lockfiles, generated files) last as one stop. Use one stop per hunk or group of related lines and new-side line numbers. For a deletion-only hunk use the nearest surviving line. List deleted files and changes with no addressable line (e.g. historical paths absent from this checkout) separately, without stops.
+
+  Give each stop a short label. Note only a non-obvious constraint or a recorded choice from change.md's `## Decisions` or `## Judgment calls`. Skip routine behavior, evident test coverage and consequences the reader can see at the stop; never guess an intent. Put judgment calls and their recommendations at the closest relevant stop. One sentence per note, two at most.
+
+  Write walkthrough.md with a 2–3 line summary, then numbered stops as `path:line` plus label and optional note. Give both loading commands with the actual quickfix artifact path: `nvim -q <path>` or `:cfile <path>` then `:copen` / `:cnext`.
+  Write walkthrough.qf, one line per stop: `/absolute/repo/file:line:1: [n/N] label. note`. Paths point to files in the checkout; end at the label if there is no note. If there are no stops, write only a newline because Unelos requires a nonempty artifact. In both outputs check every stop points to an existing file and a line within it. Choose `written` for a completed walkthrough of a change. On re-entry, replace both outputs.

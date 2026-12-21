@@ -1,0 +1,11 @@
+name: u-history
+description: "Explain why code is the way it is from commits, PR discussions and linked issues, with citations and explicit gaps. Read-only; ends answered."
+start: history
+nodes:
+  history:
+    task: u-history
+    agent: u-architect
+    execution: subagent
+    outputs: [history.md]
+    next: answered
+  answered: {type: end}

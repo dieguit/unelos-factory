@@ -1,5 +1,6 @@
 description: "Reproduce the reported problem on the surface where it was seen, with exact steps anyone can rerun."
 skills:
+- u-technical-writing
 - u-prove-it
 outcomes: [reproduced, not-reproduced]
 instructions: |

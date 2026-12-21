@@ -1,7 +1,8 @@
 description: "Prove the change does what was asked, independently of its author and beyond the project checks."
 skills:
 - u-blast-radius
-outcomes: [pass, fail, inconclusive]
+- u-technical-writing
+outcomes: [pass, reviewed, fail, inconclusive]
 instructions: |
   Read the request, change.md (its "How to prove it" section is the proof to run) and checks.md. Do not rerun what checks.md already ran; your evidence must add to it.
 
@@ -9,10 +10,12 @@ instructions: |
   - User-visible (UI, CLI, API, output): exercise it on the real surface (run the app, the command, the request) the way the project's docs say to.
   - Internal: one direct check of the changed behavior (call it, run the focused test, read the produced value).
 
-  Exercise every requirement of the request, and every acceptance criterion change.md lists, on that surface; "the checks cover it" does not count.
+  Exercise every requirement of the request and every acceptance criterion change.md lists on that surface; "the checks cover it" does not count.
 
   Then check what the change could break (u-blast-radius): first the existing flows that read, show or rely on the changed state (run them after the change, using what the changed output shows), then guards it might have weakened (after excluding files from a tool, show a real problem in an included file is still caught). Invalid-input checks come last. Undo any temporary edit you make for this and confirm the tree is back as it was.
 
-  Write verification.md. Start with **Proof:** for the person reviewing the work: the verdict, then one line per key requirement with the single piece of evidence that shows it (command and result, or a screenshot). Readable in a minute. Below it, the detail for audit and AI review: what you ran and what you observed, then a table with one row per requirement and state: what you did, the result, the evidence (command output, or for a UI an embedded screenshot `![what it shows](relative/path.png)`). A row without evidence makes the verdict inconclusive. Choose `pass` only with direct evidence; `fail` with exact reproduction steps; `inconclusive` when the surface could not be reached or the evidence is ambiguous, saying what is missing.
+  Write verification.md. Start with **Proof:** the verdict, then one line per key requirement with its strongest evidence. Below it, use one table row per AC ID (or requirement without an ID), including what you did, the result, and evidence for each relevant state. Use command output or embedded UI screenshots `![what it shows](relative/path.png)`. A row without evidence makes the verdict inconclusive.
+
+  Choose `pass` with direct evidence, or `reviewed` if the evidence passes and change.md records `Review round: 2`. The two-round review limit is an instruction, not engine-enforced. Choose `fail` with exact reproduction steps; `inconclusive` if the surface was unreachable or evidence ambiguous, saying what is missing.
 
   On re-entry, update your outputs in place using the feedback you received.
