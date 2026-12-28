@@ -4,14 +4,45 @@ inputs: [spec.md, design.md]
 start: plan
 nodes:
   plan:
-    task: u-write-plan
+    taskDefinition:
+      description: "Write plan.md: ordered, verifiable tasks for an agreed change. Do not implement."
+      skills:
+      - u-planning
+      - u-blast-radius
+      - u-boundary-and-types
+      - u-technical-writing
+      outcomes: [planned, trivial, needs-design]
+      instructions: |
+        Follow the u-planning skill. Read the request, any supplied spec.md or design.md, and the code the change touches.
+
+        spec.md and design.md are optional. Ignore these names if listed under "Missing inputs": proceed from the request and any supplied artifacts. Never ask for either file or for permission to proceed without it.
+
+        When a question only a person can answer blocks the plan (a product call, a missing requirement), return NEEDS_CONTEXT with that one question. List non-blocking ones under "Open questions" in plan.md.
+
+        Choose `trivial` when the change is one or two obvious edits (plan.md then holds only the short form the skill describes), `needs-design` when the approach is not settled and no design covers it (say in plan.md which decision is open and the options), else `planned`.
+
+        On re-entry, plan-questions.md feedback comes first: answer every question in plan.md itself, so a builder never needs the questions file. Update plan.md in place.
     agent: u-architect
     execution: subagent
     inputs: [spec.md, design.md]
     outputs: [plan.md]
     next: {planned: cold-read, trivial: trivial, needs-design: needs-design}
   cold-read:
-    task: u-cold-read-plan
+    taskDefinition:
+      description: "Read plan.md as the builder who must work from it alone and list what it leaves open."
+      skills:
+      - u-blast-radius
+      outcomes: [clear, questions]
+      instructions: |
+        You did not write this plan and you do not see the planner's reasoning. Read the request and plan.md, and the code it touches. Do not edit anything.
+
+        For each task, ask: could a builder do it without guessing a decision? List only real gaps: a Uses or Provides entry described in words instead of a concrete name and signature ("a shared helper" decides nothing); a name, signature, value or file the task needs but no task defines; a proof that cannot be run or has no expected result; tasks out of order or depending on each other in a cycle; a task whose end state leaves the project failing to build or its checks failing (an interface changed in one task while its callers change in a later one, tests that stay red until a later task); a requirement of the request or spec no task covers; planned work the request did not ask for. Skip style and wording.
+
+        Then read adversarially (u-blast-radius): find the existing flows that read, show or rely on what the plan changes, from the code, not from the plan. Each flow the plan does not decide under "Affected behavior" is a gap. So is an open question whose answer changes what users see or what the builder writes, and a "How to prove it" that does not run the real surface or an affected flow, or uses a command the project does not document.
+
+        Write plan-questions.md: one numbered line per gap, naming the task and what is missing. Write "No gaps." when there are none.
+
+        Choose `questions` when any gap would make a builder guess, else `clear`. On re-entry, check that your earlier questions are answered in plan.md; raise new ones only for gaps the revision created. Minor leftovers go in the file but do not block: choose `clear`.
     agent: u-architect
     execution: subagent
     inputs: [plan.md]

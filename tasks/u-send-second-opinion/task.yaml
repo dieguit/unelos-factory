@@ -1,3 +1,0 @@
-description: "Send only the approved neutral brief to a fresh reviewer run."
-instructions: |
-  Read the approved brief.md. Write handoff.yaml with `workflow: u-second-opinion-verdict` and `request: |` containing brief.md verbatim. Do not pass inputs, context, the original request or any other commentary.

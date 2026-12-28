@@ -4,7 +4,12 @@ inputs: [design.md, spec.md]
 start: frame
 nodes:
   frame:
-    task: u-frame-regrets
+    taskDefinition:
+      description: "Frame one design choice, its viable options, constraints and horizons for an independent regret comparison."
+      instructions: |
+        Read the request and any supplied design.md or spec.md; work from the request if both are absent. Define one decision and the horizons at which costs or risks change. Choose up to three materially different viable options, including doing nothing if viable. If others do not fit, name them and why they were left out. Leave unused slots empty rather than inventing choices.
+
+        Write frame.md: a short neutral summary, then options 1–3 (mark unused slots "empty"), shared constraints, cited facts, assumptions separately, horizons, and the same questions for every future. Strip recommendations and why anyone favors an option.
     agent: u-architect
     execution: subagent
     inputs: [design.md, spec.md]
@@ -20,7 +25,14 @@ nodes:
     outputs: [simulations.md]
     next: compare
   compare:
-    task: u-compare-regrets
+    taskDefinition:
+      description: "Compare independently simulated options and write the least-severe-regret conclusion."
+      skills:
+      - u-technical-writing
+      instructions: |
+        Read frame.md and simulations.md, then open each worker report at the path listed in simulations.md. Ignore empty lanes. Compare like horizons and assumptions; preserve inline citations and script evidence. Do not invent missing numbers or rank options whose evidence cannot support a ranking.
+
+        Write regrets.md: at most five lines on which option leaves the least severe or permanent regret and why (or what blocks a ranking), then the choice and horizons, side-by-side regrets with severity, reversibility and early signals, and regrets shared across futures. Preserve the key assumptions and sensitivity results, and say what to change or hedge today.
     agent: u-architect
     execution: subagent
     inputs: [frame.md, simulations.md]

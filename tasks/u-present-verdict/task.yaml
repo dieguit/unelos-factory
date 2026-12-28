@@ -1,3 +1,0 @@
-description: "Present the reviewer's verdict unchanged in the user's conversation."
-instructions: |
-  Read verdict.md and show its full content verbatim to the user before completing this task. Do not paraphrase, add a rebuttal or answer on the reviewer's behalf.

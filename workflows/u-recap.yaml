@@ -3,7 +3,16 @@ description: "Summarize where the latest or named Unelos run stands against its 
 start: recap
 nodes:
   recap:
-    task: u-recap
+    taskDefinition:
+      description: "Summarize the latest or requested run, its artifacts and current git status against the goal. Read-only."
+      skills:
+      - u-technical-writing
+      instructions: |
+        Use the runs directory containing this task's output. Current engines store runs under `~/.config/unelos/runs` (override with `$UNELOS_CONFIG_DIR/runs` or `$XDG_CONFIG_HOME/unelos/runs`); older engines use the project's `.unelos/runs`. Read each candidate's `<run-id>/state.json`; match `projectRoot` to this checkout, or use directory scope for older project-local runs. Use the requested `runId` or name, else the latest by `updatedAt`; skip the recap's own run unless it has earlier work to summarize. Report missing or ambiguous matches instead of picking another run.
+
+        Read `ledger.md` if present, the run's `request`, `current`, and `history`, and relevant artifacts at their recorded paths. For u-split, read the latest applicable `slices.md` (follow `from` if the active slice is a handoff) and report slice status. Check `git --no-optional-locks status --short` and distinguish today's checkout from what the run did. Never edit the checkout or source run.
+
+        Write recap.md shorter than its sources. Open with **Goal** (label inferred goals) and 2–3 sentences on what happened, focused on the last step, together at most five lines. Then **Open threads** (keep/cut/park against the goal) and **Next** (one action).
     agent: u-architect
     execution: subagent
     outputs: [recap.md]

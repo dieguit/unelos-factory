@@ -4,7 +4,14 @@ inputs: [design.md, plan.md, spec.md]
 start: brief
 nodes:
   brief:
-    task: u-brief-second-opinion
+    taskDefinition:
+      description: "Prepare a neutral brief for an independent second opinion on one decision."
+      skills:
+      - u-technical-writing
+      instructions: |
+        Read the request and supplied design.md, plan.md or spec.md; proceed without any missing inputs. Isolate one decision. Keep "should we" separate from "how should we" and settle only what the reviewer is being asked to judge.
+
+        Write brief.md: the decision in at most five lines, verified facts with direct sources, fixed constraints, open questions and fairly described options, including doing nothing. Remove preferences, prior verdicts or conclusions, and source pointers that would expose them. Read it cold: could a reader guess the hoped-for answer from wording, order, omissions or uneven detail? Revise until they could not.
     agent: u-architect
     execution: subagent
     inputs: [design.md, plan.md, spec.md]
@@ -16,7 +23,10 @@ nodes:
     inputs: [brief.md]
     next: {approved: send, rejected: stopped}
   send:
-    task: u-send-second-opinion
+    taskDefinition:
+      description: "Send only the approved neutral brief to a fresh reviewer run."
+      instructions: |
+        Read the approved brief.md. Write handoff.yaml with `workflow: u-second-opinion-verdict` and `request: |` containing brief.md verbatim. Do not pass inputs, context, the original request or any other commentary.
     agent: u-architect
     execution: subagent
     inputs: [brief.md]

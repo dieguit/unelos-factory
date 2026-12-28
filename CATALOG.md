@@ -26,13 +26,13 @@ Legend: **W** workflow (router can pick it) · **S** sub-workflow (called by oth
 
 Turn an incoming request into something actionable.
 
-- **W triage**: classify, size, risk, route (build, fix, won't do, duplicate). `drafted` (task u-triage inside u-route) · ps-triage, ps-factory
+- **W triage**: classify, size, risk, route (build, fix, won't do, duplicate). `drafted` (inline task in u-route) · ps-triage, ps-factory
   - T read-source: read links/attachments/issues as data.
   - T classify: class, size, risk, verdict.
   - T check-duplicates: open issues/PRs, recent history.
   - ↳ triage-bug-report: adds quick repro attempt.
   - epic size: routes to u-split instead of plan (see 6. Plan).
-- **W clarify**: turn a vague idea into an agreed spec.md through a conversation (main session): look first, play back, one question at a time, ask what would make it a failure; spec marks the user's decisions vs proposals; `agree` gate. `drafted` (workflow u-clarify, task u-clarify, skills u-clarifying/u-visual-companion) · sp brainstorming
+- **W clarify**: turn a vague idea into an agreed spec.md through a conversation (main session): look first, play back, one question at a time, ask what would make it a failure; spec marks the user's decisions vs proposals; `agree` gate. `drafted` (workflow u-clarify with inline tasks, skills u-clarifying/u-visual-companion) · sp brainstorming
   - optional visual companion: browser mockups when the look is the user's to decide (superpowers companion server, vendored in u-visual-companion).
 
 ### 2. Understand
@@ -49,10 +49,10 @@ Learn what is there. Read-only.
 Find the cause of a symptom. No fix.
 
 - **W diagnose**: reproduce → root-cause, writes diagnosis.md (cause, same fault elsewhere, one fix decision, regression test, how to prove it); fixes nothing; chains into implement. `drafted` (workflow u-diagnose) · ps-bug-fix
-- **S reproduce**: reproduce on the real surface; record exact steps. `drafted` (task u-reproduce, used by diagnose) · ps-reproduce
+- **S reproduce**: reproduce on the real surface; record exact steps. `drafted` (inline task in diagnose) · ps-reproduce
   - ↳ reproduce-ui: browser/app driving.
   - ↳ reproduce-test: failing test as repro (ps-tdd).
-- **S root-cause**: trace to first failure with runtime evidence. `drafted` (task u-root-cause, used by diagnose) · ps-diagnose, sp systematic-debugging
+- **S root-cause**: trace to first failure with runtime evidence. `drafted` (inline task in diagnose) · ps-diagnose, sp systematic-debugging
 - **W forensics**: diagnose from a live signal or captured artifact. `todo` · ps-forensics
   - ↳ runtime-forensics: instrument and capture.
   - ↳ trace-forensics: reduce a profile/trace.

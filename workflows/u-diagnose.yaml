@@ -3,7 +3,20 @@ description: "Find why something is broken: reproduce it on the real surface, th
 start: reproduce
 nodes:
   reproduce:
-    task: u-reproduce
+    taskDefinition:
+      description: "Reproduce the reported problem on the surface where it was seen, with exact steps anyone can rerun."
+      skills:
+      - u-technical-writing
+      - u-prove-it
+      outcomes: [reproduced, not-reproduced]
+      instructions: |
+        Read the request (the bug report) and the project's docs for how to run it. Reproduce the problem on the surface the user saw it (CLI, browser, API, test), from a clean state, driving it as far as you can before concluding it cannot be reached. Do not edit project files; scratch files and data go in a temporary directory outside the project and are deleted after.
+
+        Write repro.md: exact steps or commands from a clean state, the observed result verbatim, the expected result, and the environment. Add the smallest automated check that shows the failure when one is cheap (as code in repro.md, not in the project). Note other symptoms you saw that may share the cause.
+
+        Choose `reproduced` when you observed the failure, `not-reproduced` otherwise: say what you tried and what detail would help.
+
+        On re-entry, feedback comes first (more details from the reporter); update repro.md in place.
     agent: u-architect
     execution: subagent
     outputs: [repro.md]
@@ -14,7 +27,26 @@ nodes:
     inputs: [repro.md]
     next: {approved: cannot-reproduce, rejected: reproduce}
   root-cause:
-    task: u-root-cause
+    taskDefinition:
+      description: "Find the root cause of a reproduced problem with runtime evidence and say how to fix and prove it. Do not fix."
+      skills:
+      - u-fix-root-causes
+      - u-attack-the-premise
+      - u-blast-radius
+      - u-technical-writing
+      outcomes: [diagnosed, not-a-bug]
+      instructions: |
+        Read the request and repro.md. List candidate causes, then rule them out with runtime evidence (instrumentation, targeted runs, reading the actual state, history for regressions), each step taking the split that cuts the most remaining space. Do not edit project files; experiments go in a scratch copy or temporary directory.
+
+        Write diagnosis.md:
+        - **Cause:** the first place the system goes wrong (file:line) and why, with the evidence.
+        - **Ruled out:** each other hypothesis and what disproved it.
+        - **Same fault elsewhere:** every other place or symptom the cause produces. Run each path that goes through the faulty code, with the inputs that make the faulty condition true (equal values, empty, boundaries), and name the symptom each produces; do not settle it by reasoning.
+        - **Fix:** one decision a builder can apply without asking: the smallest change at the cause, and why a fix at the symptom would be wrong. If it depends on what the code is meant to do, settle that from evidence (docs, tests, callers, history). Intent that nothing in the project relies on or tests (only a comment, a name) is not a contract to keep: say so and decide.
+        - **Regression test:** the test to add (name, what it asserts) that fails before the fix and passes after.
+        - **How to prove it:** the exact repro from repro.md and what it shows once fixed, plus one existing flow that relies on the fixed code (u-blast-radius).
+
+        Choose `not-a-bug` when the behavior is intended or caused outside the project (say so with evidence), else `diagnosed`.
     agent: u-architect
     execution: subagent
     inputs: [repro.md]
